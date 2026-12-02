@@ -2960,6 +2960,8 @@ QDomElement DAXmlHelper::makeElement(const DAChartWidget* chart,
         pickerEle.setAttribute(QStringLiteral("textalignment"), static_cast< int >(picker->textAlignment()));
         pickerEle.setAttribute(QStringLiteral("textoffsetx"), picker->textTrackerOffset().x());
         pickerEle.setAttribute(QStringLiteral("textoffsety"), picker->textTrackerOffset().y());
+        pickerEle.setAttribute(QStringLiteral("autocolumntext"), picker->isTextColumnLayoutEnabled());
+        pickerEle.setAttribute(QStringLiteral("maxtextcolumns"), picker->maxTextColumns());
         QDomElement brushEle = DAXMLFileInterface::makeElement(picker->textBackgroundBrush(), QStringLiteral("textBrush"), doc);
         pickerEle.appendChild(brushEle);
         chartEle.appendChild(pickerEle);
@@ -3064,6 +3066,9 @@ bool DAXmlHelper::loadElement(DAChartWidget* chart,
             int offsetX = pickerDetailEle.attribute(QStringLiteral("textoffsetx"), "10").toInt();
             int offsetY = pickerDetailEle.attribute(QStringLiteral("textoffsety"), "10").toInt();
             picker->setTextTrackerOffset(QPoint(offsetX, offsetY));
+            picker->setTextColumnLayoutEnabled(
+                pickerDetailEle.attribute(QStringLiteral("autocolumntext"), "1").toInt());
+            picker->setMaxTextColumns(pickerDetailEle.attribute(QStringLiteral("maxtextcolumns"), "4").toInt());
             QDomElement brushEle = pickerDetailEle.firstChildElement(QStringLiteral("textBrush"));
             if (!brushEle.isNull()) {
                 QBrush brush;
