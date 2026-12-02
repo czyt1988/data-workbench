@@ -67,6 +67,7 @@
 #include "Table/Views/DADataHeaderView.h"
 #include "Table/Views/DADataTableView.h"
 #include "Table/DADataOperateOfDataFrameWidget.h"
+#include "Table/DADataOperateWidget.h"
 #include "Table/Controllers/DATableSortController.h"
 #include "Table/Dialogs/DATableSortDialog.h"
 #include <QToolButton>
@@ -449,6 +450,8 @@ private Q_SLOTS:
     // 视图状态子存储与元数据注册表
     void testViewStateStore();
     void testMetadataRegistry();
+    // 工程清空：数据页必须在元数据束（datasCleared 立即销毁）之前同步销毁
+    void testClearDestroysPageBeforeMetadataBundle();
     // §4.2 手工验收的程序化验证：旧工程 XML 兼容、菜单构成、视图状态重开应用、表头点击链路
     void testLegacyTableStylesXmlCompat();
     void testContextMenuComposition();
@@ -2318,6 +2321,61 @@ void DATableDataTest::testMetadataRegistry()
     QVERIFY(!registry.has(d1));
     QVERIFY(registry.get(d1) == nullptr);
     QVERIFY(registry.nonEmptyEntries().isEmpty());
+}
+
+// 工程清空时的生命周期顺序：数据页借用元数据束（样式/视图状态/条件格式等子存储），
+// 而 datasCleared 会立刻销毁全部束。页面必须在此之前同步销毁，否则页面析构回写
+// 借来的条件格式子存储就是在访问已释放内存（0xC0000005）。
+// 真实复现路径：导入第一份数据并打开数据页，再导入第二份数据（清空工程）→ 中途崩溃。
+void DATableDataTest::testClearDestroysPageBeforeMetadataBundle()
+{
+    pybind11::dict scope;
+    pybind11::exec(R"(
+import pandas as pd
+df = pd.DataFrame({"a": [1.0, 2.0, 3.0], "b": [4.0, 5.0, 6.0]})
+)",
+                   pybind11::globals(),
+                   scope);
+    DA::DAPyDataFrame df(scope[ "df" ]);
+    DA::DADataManager mgr;
+    DA::DAData d(df);
+    d.setName(QStringLiteral("clear-page-lifetime"));
+    mgr.addData(d);
+
+    DA::DADataOperateWidget ow(&mgr);
+    ow.resize(800, 500);
+    ow.showData(d);  // 建页：页面构造时从注册表借用元数据束
+    DA::DADataOperateOfDataFrameWidget* page = ow.findDataFrameWidget(d);
+    QVERIFY(page != nullptr);
+    // 页面确实借到了束内子存储，否则本用例不成立
+    QVERIFY(page->conditionalFormatStore() != nullptr);
+    QPointer< DA::DADataOperateOfDataFrameWidget > pageGuard(page);
+
+    ow.clear();  // 清空：先同步销毁数据页，再清数据（datasCleared → 注册表销毁束）
+
+    // 关键断言：clear() 返回时数据页已销毁，不会比借来的元数据束活得更久
+    QVERIFY2(pageGuard.isNull(), "clear() must destroy data pages synchronously before datasCleared");
+    QVERIFY(ow.findDataFrameWidget(d) == nullptr);
+    // 另一半：束确实在 clear() 内被销毁（本条用例的时序前提）
+    QVERIFY(ow.metadataRegistry() != nullptr);
+    QVERIFY(ow.metadataRegistry()->get(d) == nullptr);
+
+    // 真实流程的第二步：清空后导入第二份数据应能正常建页（束由注册表重建）
+    pybind11::dict scope2;
+    pybind11::exec(R"(
+import pandas as pd
+df = pd.DataFrame({"a": [7.0, 8.0], "b": [9.0, 10.0]})
+)",
+                   pybind11::globals(),
+                   scope2);
+    DA::DAPyDataFrame df2(scope2[ "df" ]);
+    DA::DAData d2(df2);
+    d2.setName(QStringLiteral("clear-page-lifetime-2"));
+    mgr.addData(d2);
+    ow.showData(d2);
+    DA::DADataOperateOfDataFrameWidget* page2 = ow.findDataFrameWidget(d2);
+    QVERIFY(page2 != nullptr);
+    QVERIFY(page2->conditionalFormatStore() != nullptr);
 }
 
 // §4.2 验收（程序化）：旧工程 table-styles.xml 的 <table> 内层结构可被元数据束兼容读取

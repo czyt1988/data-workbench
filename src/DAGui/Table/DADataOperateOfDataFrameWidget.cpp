@@ -42,6 +42,7 @@
 #include "DACallBackInterface.h"
 
 #include <QDomDocument>
+#include <QPointer>
 // table metadata / style
 #include "Table/Metadata/DATableStyleManager.h"
 #include "Table/Views/DATableStyleItemDelegate.h"
@@ -173,7 +174,7 @@ public:
     DATableStyleManager* mStyleManager { nullptr };  ///< 借自 DATableMetadata 束，非拥有（随数据存在，widget 关闭不销毁）
     DATableViewStateStore* mViewStateStore { nullptr };  ///< 借自 DATableMetadata 束，非拥有（视图状态：列宽/行头宽）
     DATableHighlightOverlay* mHighlightOverlay { nullptr };  ///< 瞬态高亮层（页级持有，不序列化、不进撤销栈）
-    DATableConditionalFormatStore* mConditionalFormatStore { nullptr };  ///< 借自 DATableMetadata 束，非拥有（条件格式规则，003）
+    QPointer< DATableConditionalFormatStore > mConditionalFormatStore;  ///< 借自 DATableMetadata 束，非拥有（条件格式规则，003）；QPointer 防束先于页面销毁
     DATableComputedColumnStore* mComputedColumnStore { nullptr };        ///< 借自 DATableMetadata 束，非拥有（计算列定义，004 T1.23）
     DATableValidationStore* mValidationStore { nullptr };                ///< 借自 DATableMetadata 束，非拥有（校验规则，005 T1.25）
     DATableNoteStore* mNoteStore { nullptr };                            ///< 借自 DATableMetadata 束，非拥有（单元格批注，005 T1.26）
@@ -470,8 +471,13 @@ DADataOperateOfDataFrameWidget::DADataOperateOfDataFrameWidget(const DAData& d, 
 
 DADataOperateOfDataFrameWidget::~DADataOperateOfDataFrameWidget()
 {
-    // 条件格式子存储是会话级（借自注册表，比 widget 长寿）：清空统计提供者，
+    // 条件格式子存储是会话级（借自注册表，正常情况下比 widget 长寿）：清空统计提供者，
     // 避免持有已销毁页面的回调（QPointer 已防悬挂，此处彻底释放 lambda 捕获）
+    // 生命周期防御：正常顺序下元数据束比页面长寿，但「工程清空」路径里
+    // DATableMetadataRegistry 收到 datasCleared 会立刻销毁全部束（见
+    // DADataOperateWidget::clear，那里已改为同步销毁页面以保住这个顺序）。
+    // 一旦顺序被打破（例如注册表先析构），mConditionalFormatStore 是 QPointer，
+    // 此处自动退化为 nullptr，不再访问已释放的束。
     if (d_func()->mConditionalFormatStore) {
         d_func()->mConditionalFormatStore->setStatsProvider(nullptr);
         d_func()->mConditionalFormatStore->setDuplicatesProvider(nullptr);

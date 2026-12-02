@@ -469,13 +469,23 @@ void DADataOperateWidget::clear()
         d_ptr->_currentHeaderConn = QMetaObject::Connection();
     }
     // 移除所有 dock（不发 dataTableRemoving，保持原 clear 不发信号的语义）
+    // 注意：这里必须**同步销毁**数据页，不能沿用 deleteLater。
+    // 数据页构造时从元数据注册表借用元数据束（样式/视图状态/条件格式等子存储，见
+    // DADataOperateOfDataFrameWidget 构造函数），页面析构时还要回写这些借来的子存储
+    //（~DADataOperateOfDataFrameWidget 置空条件格式的统计/重复键提供者）。
+    // 而下面的 getDataManger()->clear() 会同步发出 datasCleared，
+    // DATableMetadataRegistry 收到后立刻 qDeleteAll 全部元数据束。
+    // 若页面延后销毁（deleteLater），页面就会比借来的束活得更久，
+    // 延迟删除到来时访问已释放的条件格式子存储 → 0xC0000005
+    //（复现：导入一份数据并打开数据页，再导入第二份数据，进度条中途崩溃）。
+    // removeDockWidget 已把 dock 从管理器与容器摘除并清空 dockManager 指针，此处 delete 安全。
     const QList< DADataOperatePageWidget* > pages = d_ptr->_pages;
     for (DADataOperatePageWidget* page : std::as_const(pages)) {
         if (ads::CDockWidget* dock = d_ptr->_pageToDock.value(page, nullptr)) {
             if (d_ptr->_dockManager) {
                 d_ptr->_dockManager->removeDockWidget(dock);
             }
-            dock->deleteLater();
+            delete dock;
         }
     }
     d_ptr->_pages.clear();
