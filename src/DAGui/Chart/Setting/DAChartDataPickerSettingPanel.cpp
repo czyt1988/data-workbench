@@ -56,6 +56,8 @@ void DAChartDataPickerSettingPanel::updateUI()
         mPanel->setEnumValue(PID_PickerMode, 0);
         mPanel->setBoolValue(PID_ShowXValue, true);
         mPanel->setBoolValue(PID_PickerGroupEnabled, false);
+        mPanel->setBoolValue(PID_TextColumnLayoutEnabled, true);
+        mPanel->setIntValue(PID_MaxTextColumns, 4);
         return;
     }
 
@@ -81,6 +83,8 @@ void DAChartDataPickerSettingPanel::updateUI()
         mPanel->setAlignmentValue(PID_TextAlignment, picker->textAlignment());
         mPanel->setIntValue(PID_TextOffsetX, picker->textTrackerOffset().x());
         mPanel->setIntValue(PID_TextOffsetY, picker->textTrackerOffset().y());
+        mPanel->setBoolValue(PID_TextColumnLayoutEnabled, picker->isTextColumnLayoutEnabled());
+        mPanel->setIntValue(PID_MaxTextColumns, picker->maxTextColumns());
     } else {
         mPanel->setBoolValue(PID_ShowXValue, true);
         mPanel->setEnumValue(PID_TextPlacement, 1);
@@ -92,6 +96,8 @@ void DAChartDataPickerSettingPanel::updateUI()
         mPanel->setAlignmentValue(PID_TextAlignment, Qt::AlignLeft | Qt::AlignTop);
         mPanel->setIntValue(PID_TextOffsetX, 10);
         mPanel->setIntValue(PID_TextOffsetY, 10);
+        mPanel->setBoolValue(PID_TextColumnLayoutEnabled, true);
+        mPanel->setIntValue(PID_MaxTextColumns, 4);
     }
 
     if (DAFigureWidget* fig = chart->figureWidget()) {
@@ -180,6 +186,16 @@ void DAChartDataPickerSettingPanel::buildPropertyPanel()
                            10, -200, 200);
     panel->endGroup();
 
+    panel->addCollapsibleGroup(tr("Tracker Layout")  // cn:提示框布局
+    );
+    panel->addBoolProperty(PID_TextColumnLayoutEnabled, tr("Auto Multi Column Text")  // cn:自动多列文本
+                            ,
+                            true);
+    panel->addIntProperty(PID_MaxTextColumns, tr("Max Text Columns")  // cn:最大列数
+                           ,
+                           4, 1, 8);
+    panel->endGroup();
+
     panel->addCollapsibleGroup(tr("Linkage")  // cn:联动
     );
     panel->addBoolProperty(PID_PickerGroupEnabled, tr("Picker Group Enabled")  // cn:拾取器联动
@@ -228,6 +244,8 @@ void DAChartDataPickerSettingPanel::onPropertyValueChanged(int propertyId)
             picker->setTextBackgroundBrush(panel->getBrushValue(PID_TextBackgroundBrush));
             picker->setTextAlignment(panel->getAlignmentValue(PID_TextAlignment));
             picker->setTextTrackerOffset(QPoint(panel->getIntValue(PID_TextOffsetX), panel->getIntValue(PID_TextOffsetY)));
+            picker->setTextColumnLayoutEnabled(panel->getBoolValue(PID_TextColumnLayoutEnabled));
+            picker->setMaxTextColumns(panel->getIntValue(PID_MaxTextColumns));
         }
         break;
     }
@@ -302,6 +320,20 @@ void DAChartDataPickerSettingPanel::onPropertyValueChanged(int propertyId)
             QPoint offset = picker->textTrackerOffset();
             offset.setY(panel->getIntValue(PID_TextOffsetY));
             picker->setTextTrackerOffset(offset);
+        }
+        break;
+    }
+    case PID_TextColumnLayoutEnabled: {
+        QwtPlotSeriesDataPicker* picker = chart->getDataPicker();
+        if (picker) {
+            picker->setTextColumnLayoutEnabled(panel->getBoolValue(PID_TextColumnLayoutEnabled));
+        }
+        break;
+    }
+    case PID_MaxTextColumns: {
+        QwtPlotSeriesDataPicker* picker = chart->getDataPicker();
+        if (picker) {
+            picker->setMaxTextColumns(panel->getIntValue(PID_MaxTextColumns));
         }
         break;
     }
