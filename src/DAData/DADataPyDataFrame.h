@@ -39,6 +39,8 @@ public:  // DATableDataSource 接口实现
     std::size_t tableRowCount() const override;
     std::size_t tableColumnCount() const override;
     QString tableColumnName(std::size_t column) const override;
+    // 批量列名：一次 Python 调用取全部列名（schema 快路径）
+    QList< QString > tableColumnNames() const override;
     int tableColumnType(std::size_t column) const override;
     DATableDataBlock fetchBlock(std::size_t startRow, std::size_t rowCount) override;
     // 按列取一段值：直接走 pandas 列切片，不搬运整行宽的其它列

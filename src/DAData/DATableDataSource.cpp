@@ -28,6 +28,24 @@ int DATableDataSource::tableColumnType(std::size_t column) const
 }
 
 /**
+ * @brief 批量列名（默认实现：逐列调用 tableColumnName）
+ *
+ * 跨语言数据源（pandas 等）逐列取名的单次开销会随列数增长，宽表上若被
+ * 二层循环调用会被放大成明显卡顿；这类源应重写本方法走一次批量取数的快路径。
+ * @return 列序排列的列名表
+ */
+QList< QString > DATableDataSource::tableColumnNames() const
+{
+    const std::size_t n = tableColumnCount();
+    QList< QString > res;
+    res.reserve(static_cast< int >(n));
+    for (std::size_t i = 0; i < n; ++i) {
+        res.append(tableColumnName(i));
+    }
+    return res;
+}
+
+/**
  * @brief 按列取一段值（默认实现：取整块后抽取目标列）
  *
  * 宽表上这会搬运大量无关列；支持列切片的源应重写本方法走快路径。

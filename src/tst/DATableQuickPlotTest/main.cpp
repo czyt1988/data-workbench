@@ -52,6 +52,9 @@
 #include "Table/Chart/DATableChartPlanner.h"
 #include "Table/Chart/DATableChartTypes.h"
 #include "Table/Views/DATableChildWindow.h"
+#include "Table/Core/DATablePageContext.h"
+#include "Table/Core/DATableSelectionService.h"
+#include "Table/Controllers/DATableQuickPlotController.h"
 #include "Table/DADataOperateWidget.h"
 #include "Common/DAAbstractOperateWidget.h"
 #include "Common/DANoDataGuideWidget.h"
@@ -324,6 +327,11 @@ private Q_SLOTS:
     // 绘制被截断（采样/预算受限/近似聚合/类别 Top N）时的警告文案与原因
     void testTruncationWarningText();
     void testSpecEquality();
+    // 宽表（3350 行 × 297 列）列头右键的规划路径必须是毫秒级：
+    // 批量列名 + 重名 occurrence 一遍扫描，不再按列二层跨界取名
+    void testWideTablePlanIsFast();
+    // 批量列名与逐列取名一致（含重名 occurrence 消歧）
+    void testBatchColumnNamesMatchSingle();
     void testRenderLineAndHistogram();
     void testRenderBarSampled();
     void testRenderBarExactWithTextCategory();
@@ -1020,7 +1028,96 @@ void DATableQuickPlotTest::testSpecEquality()
     QVERIFY(!a.equals(b));
 }
 
+void DATableQuickPlotTest::testBatchColumnNamesMatchSingle()
+{
+    if (!DA::DAPyScripts::isInitScripts()) {
+        QSKIP("pandas not available");
+    }
+    // 含重名列：批量列名表必须与逐列取名逐项一致（重名 occurrence 消歧依赖列序）
+    pybind11::exec(R"(
+import pandas as pd
+_da_dup_df = pd.DataFrame([[1, 2, 3], [4, 5, 6]], columns=['a', 'b', 'a'])
+)");
+    DA::DAData data(pybind11::globals()["_da_dup_df"]);
+    DA::DAData dataCopy           = data;
+    DA::DATableDataSource* source = dataCopy.tableSource();
+    QVERIFY(source != nullptr);
+    const QList< QString > names = source->tableColumnNames();
+    QCOMPARE(names.size(), 3);
+    QCOMPARE(names.at(0), QStringLiteral("a"));
+    QCOMPARE(names.at(1), QStringLiteral("b"));
+    QCOMPARE(names.at(2), QStringLiteral("a"));
+    for (int i = 0; i < names.size(); ++i) {
+        QCOMPARE(source->tableColumnName(static_cast< std::size_t >(i)), names.at(i));
+    }
 
+    // 默认实现（内存合成源不重写 tableColumnNames）同样与逐列取名一致
+    auto* memorySource = new DAQuickPlotTestSource;
+    memorySource->columns.append({ QStringLiteral("x"), QMetaType::Double, makeNumeric(3) });
+    memorySource->columns.append({ QStringLiteral("x"), QMetaType::Double, makeNumeric(3) });
+    const DA::DAData memData      = makeData(memorySource);
+    DA::DAData memCopy            = memData;
+    DA::DATableDataSource* memSrc = memCopy.tableSource();
+    QVERIFY(memSrc != nullptr);
+    const QList< QString > memNames = memSrc->tableColumnNames();  // 基类默认实现
+    QCOMPARE(memNames.size(), 2);
+    QCOMPARE(memNames.at(0), QStringLiteral("x"));
+    QCOMPARE(memNames.at(1), QStringLiteral("x"));
+
+    // 重名消歧：右键第 3 列（第二个 'a'）→ occurrence=1；菜单路径不构造整表列清单
+    DA::DATablePageContext ctx;
+    ctx.setData(data);
+    DA::DATableSelectionService sel(ctx);
+    DA::DATableQuickPlotController controller(ctx, sel);
+    const DA::DATableChartRequest menuRequest = controller.buildQuickPlotRequestForColumn(2);
+    QCOMPARE(menuRequest.columns.size(), 1);
+    QCOMPARE(menuRequest.columns.first().occurrence, 1);
+    QVERIFY(menuRequest.allColumns.isEmpty());
+    // 开图路径需要整表列清单（设置区列下拉）
+    const DA::DATableChartRequest fullRequest = controller.buildQuickPlotRequest();
+    QCOMPARE(fullRequest.allColumns.size(), 3);
+}
+
+void DATableQuickPlotTest::testWideTablePlanIsFast()
+{
+    if (!DA::DAPyScripts::isInitScripts()) {
+        QSKIP("pandas not available");
+    }
+    // 用户场景：3350 行 × 297 列宽表，列头右键构造「快速绘图」子菜单。
+    // 旧实现按列做二层跨界取名（4.4 万次），单次右键要 6~20 秒，表现为整个程序假死；
+    // 这里断言整条规划路径是毫秒级。
+    pybind11::exec(R"(
+import numpy as np, pandas as pd
+_da_wide_df = pd.DataFrame(np.random.rand(3350, 297),
+                           columns=[f'col_{i}' for i in range(297)])
+)");
+    DA::DAData data(pybind11::globals()["_da_wide_df"]);
+    DA::DAData dataCopy           = data;
+    DA::DATableDataSource* source = dataCopy.tableSource();
+    QVERIFY(source != nullptr);
+    QCOMPARE(static_cast< int >(source->tableColumnCount()), 297);
+    QCOMPARE(source->tableColumnNames().size(), 297);
+
+    DA::DATablePageContext ctx;
+    ctx.setData(data);
+    DA::DATableSelectionService sel(ctx);
+    DA::DATableQuickPlotController controller(ctx, sel);
+
+    QElapsedTimer timer;
+    timer.start();
+    const DA::DATableChartPlan plan = controller.quickPlotPlanForColumn(0);
+    const qint64 planMs             = timer.elapsed();
+    QVERIFY(plan.isPlottable());
+    QVERIFY2(planMs < 300, qPrintable(QStringLiteral("wide-table plan took %1 ms (expected < 300)").arg(planMs)));
+
+    // 开图路径仍要整表列清单（设置区列下拉），同样必须远低于卡顿阈值
+    timer.restart();
+    const DA::DATableChartRequest fullRequest = controller.buildQuickPlotRequest();
+    const qint64 buildMs                      = timer.elapsed();
+    QCOMPARE(fullRequest.allColumns.size(), 297);
+    QVERIFY2(buildMs < 500,
+             qPrintable(QStringLiteral("wide-table full request took %1 ms (expected < 500)").arg(buildMs)));
+}
 
 namespace
 {

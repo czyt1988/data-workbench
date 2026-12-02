@@ -120,6 +120,24 @@ QString DADataPyDataFrame::tableColumnName(std::size_t column) const
 }
 
 /**
+ * @brief 批量列名（一次 python 调用）
+ *
+ * 走 DAPyDataFrame::columns() 单次取整条列名表，替代「逐列 tableColumnName」：
+ * 后者每次跨界调用都要触碰一次 pandas 列索引，累计开销与列数的平方同阶
+ * （297 列、二层循环实测 6~20 秒 GUI 阻塞）。
+ * @return 列序排列的列名表；python 异常时返回空表
+ */
+QList< QString > DADataPyDataFrame::tableColumnNames() const
+{
+    try {
+        return dataframe().columns();
+    } catch (const std::exception& e) {
+        qWarning() << QStringLiteral("DADataPyDataFrame::tableColumnNames failed: %1").arg(e.what());
+    }
+    return QList< QString >();
+}
+
+/**
  * @brief 列类型（QMetaType类型id）
  * @param column 列号
  * @return 与QVariant caster转换语义对齐的类型id，无法确定返回QMetaType::UnknownType

@@ -222,14 +222,17 @@ QList< QString > DAPyDataFrame::columns() const
  * @brief 获取第n个列名
  * @param i
  * @return
+ * @note 位置语义：走 Index.values（numpy 数组）下标。**不要**先把整条列索引隐式
+ * 转成 pybind11::list——那会在每次取名时物化「列数个」Python 对象，单次开销随列数
+ * 线性增长（297 列实测约 140us/次），宽表上被逐列循环调用会把 GUI 卡住。
  */
 QString DAPyDataFrame::columnName(size_t i) const
 {
     QString res;
     try {
-        pybind11::list obj_columns = attr("columns");
-        pybind11::object obj       = obj_columns[ i ];
-        res                        = obj.cast< QString >();
+        pybind11::object obj_columns = attr("columns");
+        pybind11::object obj         = obj_columns.attr("values")[ pybind11::int_(i) ];
+        res                          = obj.cast< QString >();
     } catch (const std::exception& e) {
         qCritical().noquote() << e.what();
     }
