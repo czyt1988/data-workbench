@@ -68,6 +68,7 @@ set(DA_GUI_HEADER_DIRS
     Table/Chart
     Table/Commands
     Table/Dialogs
+    Table/ToolTip
     Chart
     Chart/Setting
     Chart/Setting3D
@@ -81,6 +82,7 @@ set(DA_GUI_HEADER_DIRS
     Common/Settings
     Common/MarkdownView
     Common/CodeEditor
+    Common/ToolTip
 )
 
 # Agent UI 需要 WebEngine/WebChannel/Network（DAGui/Agent 子目录的 DAAgentDockWidget 等）
