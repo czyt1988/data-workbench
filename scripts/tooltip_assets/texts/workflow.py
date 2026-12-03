@@ -48,12 +48,12 @@ TEXTS = {
                 "Load an image onto the workflow canvas as a background, so the canvas can carry a sketch, "
                 "a flow sketch taken from paper or a reference layout behind the elements.",
                 "给工作流画布加一张背景图：可以把手绘流程草稿、界面截图或参考版式放到画布上，"
-                "图片在图元之下，方便照着图连线。",
+                "图片在元件之下，方便照着图连线。",
             ),
             "step1": ("Click this button and pick a PNG or JPG image", "点击本按钮，选择一张 PNG/JPG 图片"),
             "step2": (
                 "The image is placed on the canvas at its own size and drawn behind all elements",
-                "图片按自身尺寸放到画布上并置于所有图元之下",
+                "图片按自身尺寸放到画布上并置于所有元件之下",
             ),
             "step3": (
                 "Drag or resize it as needed, or lock it once aligned",
@@ -84,11 +84,11 @@ TEXTS = {
             "step2": ("Tick this button to lock it", "勾选本按钮锁定背景"),
             "step3": (
                 "Elements still move and link normally; untick to edit the picture again",
-                "图元仍可正常拖动与连线；取消勾选即可再次调整背景",
+                "元件仍可正常拖动与连线；取消勾选即可再次调整背景",
             ),
             "note": (
                 "Locking affects the background only — it does not lock the elements.",
-                "锁定只针对背景图，不会锁定画布上的图元。",
+                "锁定只针对背景图，不会锁定画布上的元件。",
             ),
             "footer": (
                 "Workflow Edit > Background · Requires a background image first; the lock is a "
@@ -108,19 +108,19 @@ TEXTS = {
             "summary": (
                 "Move the picture and the elements as one: dragging the background carries every "
                 "element along, keeping their positions relative to the image.",
-                "让图元跟着背景一起走：勾选后拖动背景图时，画布上的图元会整体跟着平移，"
-                "图元相对底图的位置保持不变，相当于把整张流程图当一张图来搬。",
+                "让元件跟着背景一起走：勾选后拖动背景图时，画布上的元件会整体跟着平移，"
+                "元件相对底图的位置保持不变，相当于把整张流程图当一张图来搬。",
             ),
             "step1": ("Tick this button", "勾选本按钮"),
             "step2": ("Drag the background image", "拖动背景图"),
             "step3": (
                 "The elements move with it, keeping their layout",
-                "图元随背景一起移动，版面结构不变",
+                "元件随背景一起移动，版面结构不变",
             ),
             "note": (
                 "Useful after drawing the flow on a reference image; untick it when elements should "
                 "be arranged independently again.",
-                "适合照着参考图排好流程后整体挪动；需要单独调整图元位置时取消勾选。",
+                "适合照着参考图排好流程后整体挪动；需要单独调整元件位置时取消勾选。",
             ),
             "footer": (
                 "Workflow Edit > Background · Requires a background image; the switch is a session "

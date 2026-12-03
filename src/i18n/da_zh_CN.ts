@@ -23930,7 +23930,7 @@ If a column name contains spaces or special characters, enclose it in backticks 
     </message>
     <message>
         <source>Load an image onto the workflow canvas as a background, so the canvas can carry a sketch, a flow sketch taken from paper or a reference layout behind the elements.</source>
-        <translation>给工作流画布加一张背景图：可以把手绘流程草稿、界面截图或参考版式放到画布上，图片在图元之下，方便照着图连线。</translation>
+        <translation>给工作流画布加一张背景图：可以把手绘流程草稿、界面截图或参考版式放到画布上，图片在元件之下，方便照着图连线。</translation>
     </message>
     <message>
         <source>Click this button and pick a PNG or JPG image</source>
@@ -23938,7 +23938,7 @@ If a column name contains spaces or special characters, enclose it in backticks 
     </message>
     <message>
         <source>The image is placed on the canvas at its own size and drawn behind all elements</source>
-        <translation>图片按自身尺寸放到画布上并置于所有图元之下</translation>
+        <translation>图片按自身尺寸放到画布上并置于所有元件之下</translation>
     </message>
     <message>
         <source>Drag or resize it as needed, or lock it once aligned</source>
@@ -24622,11 +24622,11 @@ If a column name contains spaces or special characters, enclose it in backticks 
     </message>
     <message>
         <source>Move the picture and the elements as one: dragging the background carries every element along, keeping their positions relative to the image.</source>
-        <translation>让图元跟着背景一起走：勾选后拖动背景图时，画布上的图元会整体跟着平移，图元相对底图的位置保持不变，相当于把整张流程图当一张图来搬。</translation>
+        <translation>让元件跟着背景一起走：勾选后拖动背景图时，画布上的元件会整体跟着平移，元件相对底图的位置保持不变，相当于把整张流程图当一张图来搬。</translation>
     </message>
     <message>
         <source>Useful after drawing the flow on a reference image; untick it when elements should be arranged independently again.</source>
-        <translation>适合照着参考图排好流程后整体挪动；需要单独调整图元位置时取消勾选。</translation>
+        <translation>适合照着参考图排好流程后整体挪动；需要单独调整元件位置时取消勾选。</translation>
     </message>
     <message>
         <source>Tick this button</source>
@@ -24638,7 +24638,7 @@ If a column name contains spaces or special characters, enclose it in backticks 
     </message>
     <message>
         <source>The elements move with it, keeping their layout</source>
-        <translation>图元随背景一起移动，版面结构不变</translation>
+        <translation>元件随背景一起移动，版面结构不变</translation>
     </message>
     <message>
         <source>Workflow Edit &gt; Background · Requires a background image; the switch is a session state and is not stored in the project file.</source>
@@ -25262,7 +25262,7 @@ If a column name contains spaces or special characters, enclose it in backticks 
     </message>
     <message>
         <source>Locking affects the background only — it does not lock the elements.</source>
-        <translation>锁定只针对背景图，不会锁定画布上的图元。</translation>
+        <translation>锁定只针对背景图，不会锁定画布上的元件。</translation>
     </message>
     <message>
         <source>Align the background image first</source>
@@ -25274,7 +25274,7 @@ If a column name contains spaces or special characters, enclose it in backticks 
     </message>
     <message>
         <source>Elements still move and link normally; untick to edit the picture again</source>
-        <translation>图元仍可正常拖动与连线；取消勾选即可再次调整背景</translation>
+        <translation>元件仍可正常拖动与连线；取消勾选即可再次调整背景</translation>
     </message>
     <message>
         <source>Workflow Edit &gt; Background · Requires a background image first; the lock is a session switch and is not stored in the project file.</source>

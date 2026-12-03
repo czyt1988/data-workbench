@@ -92,9 +92,9 @@ void DAAppToolTipCatalog::install()
         DAToolTipTextMap texts;
         texts.insert(QStringLiteral("title"), tr("Add Background"));  // cn:添加背景
         texts.insert(QStringLiteral("summary"), tr("Load an image onto the workflow canvas as a background, so the canvas can carry a sketch, a flow "
-            "sketch taken from paper or a reference layout behind the elements."));  // cn:给工作流画布加一张背景图：可以把手绘流程草稿、界面截图或参考版式放到画布上，图片在图元之下，方便照着图连线。
+            "sketch taken from paper or a reference layout behind the elements."));  // cn:给工作流画布加一张背景图：可以把手绘流程草稿、界面截图或参考版式放到画布上，图片在元件之下，方便照着图连线。
         texts.insert(QStringLiteral("step1"), tr("Click this button and pick a PNG or JPG image"));  // cn:点击本按钮，选择一张 PNG/JPG 图片
-        texts.insert(QStringLiteral("step2"), tr("The image is placed on the canvas at its own size and drawn behind all elements"));  // cn:图片按自身尺寸放到画布上并置于所有图元之下
+        texts.insert(QStringLiteral("step2"), tr("The image is placed on the canvas at its own size and drawn behind all elements"));  // cn:图片按自身尺寸放到画布上并置于所有元件之下
         texts.insert(QStringLiteral("step3"), tr("Drag or resize it as needed, or lock it once aligned"));  // cn:按需拖动/缩放对齐，定稿后可用「锁定背景」固定
         texts.insert(QStringLiteral("footer"), tr("Workflow Edit > Background · Background image is stored with the project; large images slow down "
             "zoom and pan, so prefer a reasonably sized picture."));  // cn:入口：工作流编辑 › 背景 · 背景图随工程保存；图片过大时缩放/平移会变慢，建议用尺寸适中的图。
@@ -106,12 +106,12 @@ void DAAppToolTipCatalog::install()
         DAToolTipTextMap texts;
         texts.insert(QStringLiteral("title"), tr("Move With Background"));  // cn:元件随背景移动
         texts.insert(QStringLiteral("summary"), tr("Move the picture and the elements as one: dragging the background carries every element along, "
-            "keeping their positions relative to the image."));  // cn:让图元跟着背景一起走：勾选后拖动背景图时，画布上的图元会整体跟着平移，图元相对底图的位置保持不变，相当于把整张流程图当一张图来搬。
+            "keeping their positions relative to the image."));  // cn:让元件跟着背景一起走：勾选后拖动背景图时，画布上的元件会整体跟着平移，元件相对底图的位置保持不变，相当于把整张流程图当一张图来搬。
         texts.insert(QStringLiteral("note"), tr("Useful after drawing the flow on a reference image; untick it when elements should be arranged "
-            "independently again."));  // cn:适合照着参考图排好流程后整体挪动；需要单独调整图元位置时取消勾选。
+            "independently again."));  // cn:适合照着参考图排好流程后整体挪动；需要单独调整元件位置时取消勾选。
         texts.insert(QStringLiteral("step1"), tr("Tick this button"));  // cn:勾选本按钮
         texts.insert(QStringLiteral("step2"), tr("Drag the background image"));  // cn:拖动背景图
-        texts.insert(QStringLiteral("step3"), tr("The elements move with it, keeping their layout"));  // cn:图元随背景一起移动，版面结构不变
+        texts.insert(QStringLiteral("step3"), tr("The elements move with it, keeping their layout"));  // cn:元件随背景一起移动，版面结构不变
         texts.insert(QStringLiteral("footer"), tr("Workflow Edit > Background · Requires a background image; the switch is a session state and is not "
             "stored in the project file."));  // cn:入口：工作流编辑 › 背景 · 需要先有背景图；开关只在当前会话生效，不写入工程文件。
         return texts;
@@ -123,10 +123,10 @@ void DAAppToolTipCatalog::install()
         texts.insert(QStringLiteral("title"), tr("Lock Background"));  // cn:锁定背景
         texts.insert(QStringLiteral("summary"), tr("Pin the background image in place: once locked it ignores drag and resize, so pointing and linking "
             "on top of it never shifts the picture by accident."));  // cn:把背景图钉住：锁定后拖动或缩放都不会再动到背景图，在图上点选元件、拉连线时不会再误把底图移走，对齐好的版式能一直保持。
-        texts.insert(QStringLiteral("note"), tr("Locking affects the background only — it does not lock the elements."));  // cn:锁定只针对背景图，不会锁定画布上的图元。
+        texts.insert(QStringLiteral("note"), tr("Locking affects the background only — it does not lock the elements."));  // cn:锁定只针对背景图，不会锁定画布上的元件。
         texts.insert(QStringLiteral("step1"), tr("Align the background image first"));  // cn:先调整好背景图的位置与大小
         texts.insert(QStringLiteral("step2"), tr("Tick this button to lock it"));  // cn:勾选本按钮锁定背景
-        texts.insert(QStringLiteral("step3"), tr("Elements still move and link normally; untick to edit the picture again"));  // cn:图元仍可正常拖动与连线；取消勾选即可再次调整背景
+        texts.insert(QStringLiteral("step3"), tr("Elements still move and link normally; untick to edit the picture again"));  // cn:元件仍可正常拖动与连线；取消勾选即可再次调整背景
         texts.insert(QStringLiteral("footer"), tr("Workflow Edit > Background · Requires a background image first; the lock is a session switch and is "
             "not stored in the project file."));  // cn:入口：工作流编辑 › 背景 · 需先添加背景图；锁定只在当前会话生效，不写入工程文件。
         return texts;
