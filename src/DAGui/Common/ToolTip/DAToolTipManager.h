@@ -2,6 +2,7 @@
 #define DATOOLTIPMANAGER_H
 
 #include "Common/ToolTip/DAToolTipContent.h"
+#include "Common/ToolTip/DAToolTipResource.h"
 #include "DAGuiAPI.h"
 #include <QObject>
 #include <QString>
@@ -39,6 +40,9 @@ public:
     bool hasContent(const QString& id) const;
     QStringList contentIds() const;
 
+    // 注册资源型 Tooltip 的 .ts 文案 token（资源包路径按 objectName 约定）
+    void registerTexts(const QString& id, std::function< DAToolTipTextMap() > provider);
+
     // 动画总开关（默认 true；环境变量 DA_TOOLTIP_ANIMATION=0 可关闭）
     void setAnimationEnabled(bool on);
     bool isAnimationEnabled() const;
@@ -56,6 +60,8 @@ private:
     DAToolTipManager();
     QString resolveContentId(QWidget* widget, const QPoint& globalPos) const;
     DAToolTipContent contentFor(const QString& id);
+    DAToolTipTextMap textsFor(const QString& id);
+    bool showResourceFor(QWidget* anchor, const QPoint& globalPos, const QString& id);
     void showFor(QWidget* anchor, const QPoint& globalPos, const QString& id);
 };
 }  // namespace DA

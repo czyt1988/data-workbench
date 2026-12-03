@@ -1,5 +1,7 @@
 #include "Common/ToolTip/DAToolTipManager.h"
 
+#include "Common/ToolTip/DAToolTipHtmlToolTip.h"
+#include "Common/ToolTip/DAToolTipResource.h"
 #include "Common/ToolTip/DARichToolTip.h"
 #include <QAbstractButton>
 #include <QAction>
@@ -33,6 +35,8 @@ public:
     bool animationEnabled { true };
     QHash< QString, std::function< DAToolTipContent() > > builders;
     QHash< QString, DAToolTipContent > cache;
+    QHash< QString, std::function< DAToolTipTextMap() > > textProviders;
+    QHash< QString, DAToolTipTextMap > textCache;
     QPointer< QWidget > anchor;
     QString currentId;
 };
@@ -89,6 +93,16 @@ void DAToolTipManager::registerContent(const QString& id, std::function< DAToolT
     d->cache.remove(id);
 }
 
+void DAToolTipManager::registerTexts(const QString& id, std::function< DAToolTipTextMap() > provider)
+{
+    DA_D(d);
+    if (id.isEmpty() || !provider) {
+        return;
+    }
+    d->textProviders.insert(id, std::move(provider));
+    d->textCache.remove(id);
+}
+
 void DAToolTipManager::unregisterContent(const QString& id)
 {
     DA_D(d);
@@ -102,7 +116,8 @@ void DAToolTipManager::unregisterContent(const QString& id)
 bool DAToolTipManager::hasContent(const QString& id) const
 {
     DA_DC(d);
-    return d->builders.contains(id);
+    return d->builders.contains(id)
+        || (DAToolTipResourceLoader::exists(id) && d->textProviders.contains(id));
 }
 
 QStringList DAToolTipManager::contentIds() const
@@ -116,6 +131,7 @@ void DAToolTipManager::setAnimationEnabled(bool on)
     DA_D(d);
     d->animationEnabled = on;
     DARichToolTip::instance()->setAnimationEnabled(on);
+    DAToolTipHtmlToolTip::instance()->setAnimationEnabled(on);
 }
 
 bool DAToolTipManager::isAnimationEnabled() const
@@ -130,6 +146,7 @@ void DAToolTipManager::hideTip()
     d->currentId.clear();
     d->anchor.clear();
     DARichToolTip::instance()->hideTip();
+    DAToolTipHtmlToolTip::instance()->hideTip();
 }
 
 DAToolTipContent DAToolTipManager::contentFor(const QString& id)
@@ -158,7 +175,6 @@ DAToolTipContent DAToolTipManager::contentFor(const QString& id)
  */
 QString DAToolTipManager::resolveContentId(QWidget* widget, const QPoint& globalPos) const
 {
-    DA_DC(d);
     if (!widget) {
         return QString();
     }
@@ -177,14 +193,14 @@ QString DAToolTipManager::resolveContentId(QWidget* widget, const QPoint& global
         if (id.isEmpty()) {
             id = action->property(kToolTipIdProperty).toString();
         }
-        if (!id.isEmpty() && d->builders.contains(id)) {
+        if (!id.isEmpty()) {
             return id;
         }
     }
 
     for (QWidget* current = widget; current; current = current->parentWidget()) {
         const QString id = current->property(kToolTipIdProperty).toString();
-        if (!id.isEmpty() && d->builders.contains(id)) {
+        if (!id.isEmpty()) {
             return id;
         }
         if (current->isWindow()) {
@@ -192,6 +208,52 @@ QString DAToolTipManager::resolveContentId(QWidget* widget, const QPoint& global
         }
     }
     return QString();
+}
+
+DAToolTipTextMap DAToolTipManager::textsFor(const QString& id)
+{
+    DA_D(d);
+    auto cached = d->textCache.constFind(id);
+    if (cached != d->textCache.constEnd()) {
+        return cached.value();
+    }
+    auto provider = d->textProviders.constFind(id);
+    if (provider == d->textProviders.constEnd()) {
+        return DAToolTipTextMap();
+    }
+    DAToolTipTextMap texts = provider.value()();
+    if (!texts.isEmpty()) {
+        d->textCache.insert(id, texts);
+    }
+    return texts;
+}
+
+/**
+ * @brief 尝试用资源包展示 Tooltip
+ *
+ * 资源存在 + 有 .ts token 才走这里；否则返回 false，让调用方回退旧内容/原生。
+ */
+bool DAToolTipManager::showResourceFor(QWidget* anchor, const QPoint& globalPos, const QString& id)
+{
+    DA_D(d);
+    if (!anchor || !DAToolTipResourceLoader::exists(id)) {
+        return false;
+    }
+    const DAToolTipTextMap texts = textsFor(id);
+    if (texts.isEmpty()) {
+        return false;
+    }
+    const DAToolTipResourceContent content =
+        DAToolTipResourceLoader::load(id, texts, DAToolTipStyle::fromPalette(QApplication::palette()));
+    if (!content.isValid()) {
+        return false;
+    }
+    d->currentId = id;
+    d->anchor    = anchor;
+    DARichToolTip::instance()->hideTip();
+    const QRect anchorRect(anchor->mapToGlobal(QPoint(0, 0)), anchor->size());
+    DAToolTipHtmlToolTip::instance()->showContent(content, anchorRect, globalPos, anchor);
+    return true;
 }
 
 void DAToolTipManager::showFor(QWidget* anchor, const QPoint& globalPos, const QString& id)
@@ -206,6 +268,7 @@ void DAToolTipManager::showFor(QWidget* anchor, const QPoint& globalPos, const Q
     }
     d->currentId = id;
     d->anchor    = anchor;
+    DAToolTipHtmlToolTip::instance()->hideTip();
     const QRect anchorRect(anchor->mapToGlobal(QPoint(0, 0)), anchor->size());
     DARichToolTip::instance()->showContent(content, anchorRect, globalPos, anchor);
 }
@@ -213,9 +276,6 @@ void DAToolTipManager::showFor(QWidget* anchor, const QPoint& globalPos, const Q
 bool DAToolTipManager::preview(const QString& id, QWidget* anchor)
 {
     DA_D(d);
-    if (!d->builders.contains(id)) {
-        return false;
-    }
     QWidget* host = anchor;
     if (!host) {
         host = QApplication::activeWindow();
@@ -224,6 +284,12 @@ bool DAToolTipManager::preview(const QString& id, QWidget* anchor)
         return false;
     }
     const QPoint pos = host->mapToGlobal(QPoint(host->width() / 2, host->height() / 2));
+    if (showResourceFor(host, pos, id)) {
+        return true;
+    }
+    if (!d->builders.contains(id)) {
+        return false;
+    }
     showFor(host, pos, id);
     return true;
 }
@@ -236,6 +302,7 @@ bool DAToolTipManager::eventFilter(QObject* watched, QEvent* event)
     // 语言/主题变化：丢弃缓存并收起，避免旧文案/旧配色残留
     if (type == QEvent::LanguageChange) {
         d->cache.clear();
+        d->textCache.clear();
         hideTip();
         return QObject::eventFilter(watched, event);
     }
@@ -253,6 +320,12 @@ bool DAToolTipManager::eventFilter(QObject* watched, QEvent* event)
         const QString id = resolveContentId(widget, help->globalPos());
         if (id.isEmpty()) {
             return false;  // 未注册：保持 Qt 原生 Tooltip
+        }
+        if (showResourceFor(widget, help->globalPos(), id)) {
+            return true;
+        }
+        if (!d->builders.contains(id)) {
+            return false;
         }
         showFor(widget, help->globalPos(), id);
         return true;

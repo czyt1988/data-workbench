@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/">
+        <file>tooltips/actionSplitColumn/manifest.json</file>
+        <file>tooltips/actionSplitColumn/tooltip.html</file>
+        <file>tooltips/actionSplitColumn/anim_light.webp</file>
+        <file>tooltips/actionSplitColumn/anim_dark.webp</file>
+    </qresource>
+</RCC>

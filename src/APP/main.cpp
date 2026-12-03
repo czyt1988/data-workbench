@@ -17,6 +17,7 @@
 #include "DALogCategory.h"
 #include "Common/ToolTip/DAToolTipManager.h"
 #include "Common/ToolTip/DARichToolTip.h"
+#include "Common/ToolTip/DAToolTipHtmlToolTip.h"
 #include <QLocale>
 #include <QFileInfo>
 #include <QFile>
@@ -266,7 +267,12 @@ int main(int argc, char* argv[])
         const QString tooltipShotPath = cmdParser.value(CS_CMD_TOOLTIPSHOT);
         if (!tooltipShotPath.isEmpty()) {
             QTimer::singleShot(2200, &w, [tooltipShotPath] {
-                const QPixmap shot = DA::DARichToolTip::instance()->grab();
+                QPixmap shot;
+                if (DA::DAToolTipHtmlToolTip::instance()->isTipVisible()) {
+                    shot = DA::DAToolTipHtmlToolTip::instance()->grab();
+                } else {
+                    shot = DA::DARichToolTip::instance()->grab();
+                }
                 if (!shot.save(tooltipShotPath)) {
                     qWarning() << "tooltip-shot: failed to save" << tooltipShotPath;
                 }

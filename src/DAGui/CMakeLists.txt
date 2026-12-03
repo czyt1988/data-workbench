@@ -68,7 +68,6 @@ set(DA_GUI_HEADER_DIRS
     Table/Chart
     Table/Commands
     Table/Dialogs
-    Table/ToolTip
     Chart
     Chart/Setting
     Chart/Setting3D
