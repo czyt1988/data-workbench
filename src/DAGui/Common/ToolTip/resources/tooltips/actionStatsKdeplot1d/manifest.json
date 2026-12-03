@@ -1,0 +1,8 @@
+{
+    "version": 1,
+    "animation": {
+        "height": 146,
+        "light": "anim_light.webp",
+        "dark": "anim_dark.webp"
+    }
+}
