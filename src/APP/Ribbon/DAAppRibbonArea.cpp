@@ -184,26 +184,26 @@ void DAAppRibbonArea::resetText()
     mPannelViewMainView->setPanelName(tr("Display"));  // cn:视图显示
     mPannelViewLayout->setPanelName(tr("Layout"));     // cn:布局
 
-    mContextDataFrame->setContextTitle(tr("DataFrame"));                      // cn:DataFrame
-    mCategoryDataframeTableOperate->setCategoryName(tr("Table Operations"));  // cn:表格操作
-    mPannelDataframeOperateAxes->setPanelName(tr("Rows & Columns"));           // cn:行与列
-    mPannelDataframeOperateColumn->setPanelName(tr("Column"));                // cn:列
-    mPannelDataframeOperateDType->setPanelName(tr("Type & Format"));          // cn:类型与格式
-    mPannelDataframeOperateEdit->setPanelName(tr("Edit"));                    // cn:编辑
-    mPannelDataframeOperateView->setPanelName(tr("View"));                    // cn:视图
-    mCategoryDataframeDataOperate->setCategoryName(tr("Data Operations"));    // cn:数据操作
-    mPannelDataframeDataOperateSortFilter->setPanelName(tr("Sort & Filter"));   // cn:排序与筛选
-    mPannelDataframeDataOperateComputed->setPanelName(tr("Computed Column"));  // cn:计算列
-    mPannelDataframeDataOperateTransform->setPanelName(tr("Data Transform"));  // cn:数据变换
+    mContextDataFrame->setContextTitle(tr("DataFrame"));                         // cn:DataFrame
+    mCategoryDataframeTableOperate->setCategoryName(tr("Table Operations"));     // cn:表格操作
+    mPannelDataframeOperateAxes->setPanelName(tr("Rows & Columns"));             // cn:行与列
+    mPannelDataframeOperateColumn->setPanelName(tr("Column"));                   // cn:列
+    mPannelDataframeOperateDType->setPanelName(tr("Type & Format"));             // cn:类型与格式
+    mPannelDataframeOperateEdit->setPanelName(tr("Edit"));                       // cn:编辑
+    mPannelDataframeOperateView->setPanelName(tr("View"));                       // cn:视图
+    mCategoryDataframeDataOperate->setCategoryName(tr("Data Operations"));       // cn:数据操作
+    mPannelDataframeDataOperateSortFilter->setPanelName(tr("Sort & Filter"));    // cn:排序与筛选
+    mPannelDataframeDataOperateComputed->setPanelName(tr("Computed Column"));    // cn:计算列
+    mPannelDataframeDataOperateTransform->setPanelName(tr("Data Transform"));    // cn:数据变换
     mPannelDataframeDataOperateValidation->setPanelName(tr("Data Validation"));  // cn:数据校验
-    mCategoryDataframeStyle->setCategoryName(tr("Table Style"));               // cn:表格样式
-    mPannelDataframeStyleFill->setPanelName(tr("Fill"));                       // cn:底色
-    mPannelDataframeStyleFont->setPanelName(tr("Font"));                       // cn:字体
-    mPannelDataframeStyleClear->setPanelName(tr("Clear"));                     // cn:清除
-    mPannelDataframeStyleConditional->setPanelName(tr("Conditional"));         // cn:条件格式
-    mPannelDataframeStyleView->setPanelName(tr("View"));                       // cn:视图
-    mComboxColumnTypesContainer->setPrefix(tr("Type"));                        // cn:类型
-    mComboxDisplayFormatContainer->setPrefix(tr("Format"));                    // cn:格式
+    mCategoryDataframeStyle->setCategoryName(tr("Table Style"));                 // cn:表格样式
+    mPannelDataframeStyleFill->setPanelName(tr("Fill"));                         // cn:底色
+    mPannelDataframeStyleFont->setPanelName(tr("Font"));                         // cn:字体
+    mPannelDataframeStyleClear->setPanelName(tr("Clear"));                       // cn:清除
+    mPannelDataframeStyleConditional->setPanelName(tr("Conditional"));           // cn:条件格式
+    mPannelDataframeStyleView->setPanelName(tr("View"));                         // cn:视图
+    mComboxColumnTypesContainer->setPrefix(tr("Type"));                          // cn:类型
+    mComboxDisplayFormatContainer->setPrefix(tr("Format"));                      // cn:格式
 
     mContextWorkflow->setContextTitle(tr("Workflow"));  // cn:工作流
     // 表格
@@ -246,9 +246,8 @@ void DAAppRibbonArea::resetText()
     mMenus.viewLineMarkers->setTitle(tr("View Marker"));    // cn:视图标记
     mMenus.viewLineMarkers->setToolTip(tr("View Marker"));  // cn:视图标记
     //
-    mMenus.exportWorkflowSceneToImage->setTitle(tr("Export Image"));  // cn:导出为图片
-    mMenus.exportWorkflowSceneToImage->setToolTip(
-        tr("Export Workflow Graphics Scene To Image"));  // cn:把工作流的场景导出为图片
+    mMenus.exportWorkflowSceneToImage->setTitle(tr("Export Image"));                               // cn:导出为图片
+    mMenus.exportWorkflowSceneToImage->setToolTip(tr("Export Workflow Graphics Scene To Image"));  // cn:把工作流的场景导出为图片
 }
 
 /**
@@ -309,14 +308,15 @@ void DAAppRibbonArea::buildRibbonMainCategory(SARibbonBar* ribbon)
     // 剪切、复制、粘贴、删除、全选由 DAAppController 按焦点路由到工作流、表格或图表
     mPannelMainClipboard = new SARibbonPanel(mCategoryMain);
     mPannelMainClipboard->setObjectName(QString::fromUtf8(UiNames::Ribbon::MainClipboardPanel));
-    mPannelMainClipboard->addMediumAction(mActions->actionUndo);
-    mPannelMainClipboard->addMediumAction(mActions->actionRedo);
-    mPannelMainClipboard->addSeparator();
     mPannelMainClipboard->addSmallAction(mActions->actionCut);
     mPannelMainClipboard->addSmallAction(mActions->actionCopy);
     mPannelMainClipboard->addSmallAction(mActions->actionPaste);
+
     mPannelMainClipboard->addSmallAction(mActions->actionDelete);
     mPannelMainClipboard->addSmallAction(mActions->actionSelectAll);
+    mPannelMainClipboard->addSeparator();
+    mPannelMainClipboard->addSmallAction(mActions->actionUndo);
+    mPannelMainClipboard->addSmallAction(mActions->actionRedo);
     mCategoryMain->addPanel(mPannelMainClipboard);
 
     // 创建面板：添加数据、添加绘图、新建工作流
