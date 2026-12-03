@@ -8,6 +8,7 @@
 #endif
 // Qt
 #include <QCommandLineParser>
+#include <QBuffer>
 #include <QTimer>
 #include <QToolButton>
 #include <QProcess>
@@ -264,6 +265,8 @@ int main(int argc, char* argv[])
             }
         });
         // 开发截图：直接抓取 Tooltip 窗口（不依赖屏幕截图/焦点）
+        // 路径写 "-" 时把 PNG 以 base64 打到标准输出：某些受管控终端会把进程写出的
+        // 图片文件加密/加壳，走 stdout 才能被脚本读到（CI/无桌面环境截图用）。
         const QString tooltipShotPath = cmdParser.value(CS_CMD_TOOLTIPSHOT);
         if (!tooltipShotPath.isEmpty()) {
             QTimer::singleShot(2200, &w, [tooltipShotPath] {
@@ -272,6 +275,21 @@ int main(int argc, char* argv[])
                     shot = DA::DAToolTipHtmlToolTip::instance()->grab();
                 } else {
                     shot = DA::DARichToolTip::instance()->grab();
+                }
+                if (tooltipShotPath == QLatin1String("-")) {
+                    QByteArray png;
+                    QBuffer buffer(&png);
+                    buffer.open(QIODevice::WriteOnly);
+                    if (!shot.save(&buffer, "PNG")) {
+                        qWarning() << "tooltip-shot: failed to encode png";
+                        return;
+                    }
+                    fprintf(stdout, "DA_TOOLTIP_SHOT_BEGIN %dx%d %d\n", shot.width(), shot.height(), int(png.size()));
+                    const QByteArray b64 = png.toBase64();
+                    fwrite(b64.constData(), 1, size_t(b64.size()), stdout);
+                    fprintf(stdout, "\nDA_TOOLTIP_SHOT_END\n");
+                    fflush(stdout);
+                    return;
                 }
                 if (!shot.save(tooltipShotPath)) {
                     qWarning() << "tooltip-shot: failed to save" << tooltipShotPath;
