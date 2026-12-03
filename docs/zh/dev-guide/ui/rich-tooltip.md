@@ -140,7 +140,11 @@ qrc 前缀 `/`，即运行时路径：
 
 - 源码只写英文源文本 + `//cn:` 注释；中文进 `da_zh_CN.ts`。
 - HTML 里的 token 不要包含 HTML 标签；翻译值按纯文本转义，格式由模板控制。
-- 新增 token 后**手工**在 ts 对应 context（如 `DA::DAAppToolTipCatalog`）加条目；不要全树跑 lupdate。
+- 采用脚本流程（§8.4）时，`src/APP/DAAppToolTipCatalog.cpp` 与 `da_zh_CN.ts` 里
+  `DA::DAAppToolTipCatalog` context 由 `scripts/tooltip_assets/gen_catalog.py` 生成，
+  文案写在 `scripts/tooltip_assets/texts/<family>.py`（每条 token 给英文 + 中文），**不要手改生成物**。
+- 走手工路径新增 token 时，需**手工**在 ts 对应 context（如 `DA::DAAppToolTipCatalog`）加条目；
+  不要为了两条文案全树跑 lupdate。
 - 缺翻译时 Qt 回退英文源文本；资源包本身不存文案。
 
 ### 4.4 多语言与素材
@@ -257,6 +261,40 @@ qrc 前缀 `/`，即运行时路径：
 - 真机：导入数据后悬停动作（推荐走真实路径）。
 - 开发预览：`DAWorkBench.exe --tooltip-preview actionSplitColumn`；`--tooltip-shot out.png` 可抓取 Tooltip 窗口（开发用）。
 - 资源校验：建议随 B1 加一个脚本/测试，检查每个资源包的 manifest、HTML、WebP、`locales` token 是否齐全。
+
+### 8.4 批量落地：`scripts/tooltip_assets`（本项目实际采用）
+
+单个 Tooltip 手工放资源 + 手抄 `.ts` 在数量上来后必然漂移（一条有 5~8 个 token，
+全项目上百条）。因此本项目的素材与文案改由脚本生成，**资源包仍是普通文件（照常提交）**，
+只是不再手工维护：
+
+| 位置 | 作用 |
+|------|------|
+| `scripts/tooltip_assets/canvas.py` | 绘制库：Canvas 原语 + 官方色板语义色 + 动画时间曲线 + 表格/图表/工作流组合图元 |
+| `scripts/tooltip_assets/scenes/<family>.py` | 每个功能域的动画场景（`SCENES = {scene 名: draw(c, t)}`，`t ∈ [0,1]`） |
+| `scripts/tooltip_assets/texts/<family>.py` | 每个动作的 token 文案（英文源 + 中文），`TEXTS = {action id: 条目}` |
+| `scripts/tooltip_assets/build_assets.py` | 渲染 WebP、生成 `manifest.json`/`tooltip.html`、重写 `tooltips.qrc`、预览、完整性校验 |
+| `scripts/tooltip_assets/gen_catalog.py` | 生成 `src/APP/DAAppToolTipCatalog.cpp` 并同步 `da_zh_CN.ts` 的 catalog context |
+
+```powershell
+python scripts/tooltip_assets/build_assets.py --family table    # 生成某功能域的素材
+python scripts/tooltip_assets/build_assets.py --qrc             # 重写 tooltips.qrc（增删资源包后必跑）
+python scripts/tooltip_assets/build_assets.py --check           # 完整性校验（token/资源/体积/scene）
+python scripts/tooltip_assets/build_assets.py --preview actionInsertRow out.png   # 24 帧拼图（浅色+深色）
+python scripts/tooltip_assets/gen_catalog.py                    # 生成 C++ 文案 + 同步 .ts
+```
+
+约定与取舍：
+
+- **文案单一来源**是 `texts/*.py`：`DAAppToolTipCatalog.cpp` 与该 `.ts` context 由脚本生成，
+  **不要手改**这两处（下次生成会覆盖）。生成出的代码就是普通的 `tr("English") //cn:中文`，
+  lupdate/lrelease 流程完全不变。
+- **动画单一来源**是 `scenes/*.py`：素材仍是 2x WebP（无文字），由 Pillow 绘制并在生成时压到
+  与动画槽一致的卡片底上（体积约为透明底的 1/3），改一版重跑脚本即可，不需要美工返工。
+- 新增一条 Tooltip = 加 texts 条目 + 加 scene + 跑两条命令；新增功能域时在 `texts/`、`scenes/`
+  各建一个模块（脚本自动发现，`_` 前缀跳过）。
+- 详细用法与画图约定见 [scripts/tooltip_assets/README.md](../../../../scripts/tooltip_assets/README.md)。
+- 手工路径（§8.2）仍然有效：直接用外部美术素材（WebP）时不必走脚本。
 
 ## 9. 全量补全流程
 

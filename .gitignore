@@ -171,3 +171,6 @@ test_result.txt
 tools/perf/events.js
 tools/perf/dom.html
 
+
+# 富 Tooltip 素材生成脚本（文件名以 build 开头，会被上面的 build* 规则误伤）
+!scripts/tooltip_assets/*.py
