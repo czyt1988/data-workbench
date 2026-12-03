@@ -233,8 +233,8 @@ private Q_SLOTS:
 
 private:
     void buildCenterPage();
-    // 主页「创建」panel 注入「信号分析」入口（插件不再占用顶级丝带标签页）
-    void installHomeEntry();
+    // 往开始标签的「工具箱」gallery 注入「信号分析」入口（插件不占顶级丝带标签页，也不进创建面板）
+    void installToolboxEntry();
     // 构建「分析设置」上下文页（导入/分析/峰值等常用参数）
     void buildAnalysisSettingsPage(SARibbonContextCategory* contextCategory);
     // 构建插件 Ribbon 上下文标签（分析设置 / 信号显示 两页）

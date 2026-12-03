@@ -111,8 +111,8 @@ public:
     AppMainWindow* app() const;
     // 获取ribbon
     SARibbonBar* ribbonBar() const;
-    // 获取主标签
-    SARibbonCategory* getRibbonCategoryMain() const;
+    // 获取开始标签（对齐 Office 命名，原「主页」标签）
+    SARibbonCategory* getRibbonCategoryStart() const;
     // 通过DACommandInterface构建redo/undo的action
     void buildRedoUndo();
     // 显示上下文(会把其他上下文隐藏)
@@ -175,8 +175,8 @@ private:
     void buildMenu();
     // 构建界面总入口（装配顺序见实现文件中的注释）
     void buildRibbon();
-    // 构建主页标签（文件、剪贴板、创建、配置）
-    void buildRibbonMainCategory(SARibbonBar* ribbon);
+    // 构建开始标签（文件、剪贴板、撤销重做、创建、工具箱、配置）
+    void buildRibbonStartCategory(SARibbonBar* ribbon);
     // 构建数据标签（数据集、导出）
     void buildRibbonDataCategory(SARibbonBar* ribbon);
     // 构建视图标签（显示、布局）
@@ -294,13 +294,19 @@ private:
     DAAppCommand* mAppCmd { nullptr };        ///< 命令/撤销组入口
 
     //----------------------------------------------------
-    // 主页标签（da-ribbon-category-main）
+    // 开始标签（da-ribbon-category-main，对齐 Office 命名）
+    //
+    // 面板顺序：文件 -> 剪贴板 -> 撤销重做 -> 创建 -> [插件面板] -> 工具箱 -> 配置。
+    // 插件按 objectName 往「创建」面板之后插入自己的面板，工具箱面板固定在配置之前。
     //----------------------------------------------------
-    SARibbonCategory* mCategoryMain { nullptr };      ///< 主页标签
-    SARibbonPanel* mPannelMainFileOpt { nullptr };    ///< 文件操作（打开/保存/另存/追加工程/最近文件）
-    SARibbonPanel* mPannelMainClipboard { nullptr };  ///< 剪贴板（撤销/重做/剪切/复制/粘贴/删除/全选，按焦点路由）
-    SARibbonPanel* mPannelMainCreate { nullptr };     ///< 创建（添加数据/添加绘图/新建工作流）
-    SARibbonPanel* mPannelSetting { nullptr };        ///< 设定
+    SARibbonCategory* mCategoryStart { nullptr };      ///< 开始标签
+    SARibbonPanel* mPannelStartFile { nullptr };       ///< 文件操作（打开/保存/另存/追加工程/最近文件）
+    SARibbonPanel* mPannelStartClipboard { nullptr };  ///< 剪贴板（剪切/复制/粘贴/删除/全选，按焦点路由）
+    SARibbonPanel* mPannelStartUndo { nullptr };       ///< 撤销重做（撤销/重做，独立于剪贴板）
+    SARibbonPanel* mPannelStartCreate { nullptr };     ///< 创建（添加数据/添加绘图/新建工作流）
+    SARibbonPanel* mPannelStartToolbox { nullptr };    ///< 工具箱（内嵌 gallery，工具由插件注入）
+    SARibbonGallery* mToolboxGallery { nullptr };      ///< 工具箱画廊（最大宽度 500px）
+    SARibbonPanel* mPannelStartSetting { nullptr };    ///< 配置（设置/插件管理/关于）
 
     //----------------------------------------------------
     // 数据标签（da-ribbon-category-data）

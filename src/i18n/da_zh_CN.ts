@@ -4536,13 +4536,23 @@
     </message>
     <message>
         <location line="-1"/>
-        <source>Main</source>
-        <translation>主页</translation>
+        <source>Start</source>
+        <translation>开始</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Config</source>
         <translation>配置</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Toolbox</source>
+        <translation>工具箱</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Undo</source>
+        <translation>撤销</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -4963,6 +4973,14 @@
         <location filename="../APP/Ribbon/DAAppRibbonAreaTable.cpp" line="+25"/>
         <source>Data Validation</source>
         <translation>数据校验</translation>
+    </message>
+</context>
+<context>
+    <name>DA::DARibbonAreaInterface</name>
+    <message>
+        <location filename="../DAInterface/DARibbonAreaInterface.cpp" line="+1"/>
+        <source>Tools</source>
+        <translation>工具</translation>
     </message>
 </context>
 <context>
