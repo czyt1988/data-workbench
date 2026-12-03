@@ -3,6 +3,7 @@
 #include "DAAppDockingArea.h"
 #include "Ribbon/DAAppRibbonArea.h"
 #include "DAAppActions.h"
+#include "DAAppToolTipCatalog.h"
 #include "DAAppCommand.h"
 #include "DAAppCore.h"
 #include "DAAppDataManager.h"
@@ -110,6 +111,8 @@ void DAAppUI::createUi()
     createStatusBar();
     statusBar->setAppDockingArea(dockingArea);
     statusBar->setAppActions(actions);
+    // 富 Tooltip：内容按 action objectName 注册，安装一次全局 ToolTip 分发器
+    DAAppToolTipCatalog::install();
 }
 
 void DAAppUI::addInfoLogMessage(const QString& msg, bool showInStatusBar)

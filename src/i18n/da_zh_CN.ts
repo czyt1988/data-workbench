@@ -23913,5 +23913,84 @@ If a column name contains spaces or special characters, enclose it in backticks 
         <source>Disable the splash screen during startup, useful for debugging to avoid the splash window blocking the IDE</source>
         <translation>禁用启动画面，适用于调试时避免启动窗口遮挡IDE</translation>
     </message>
+    <message>
+        <source>Preview a rich tooltip by action objectName (development)</source>
+        <translation>开发预览富 Tooltip（按动作 objectName）</translation>
+    </message>
+    <message>
+        <source>Save the previewed rich tooltip to a PNG (development)</source>
+        <translation>保存预览的富 Tooltip 为 PNG（开发用）</translation>
+    </message>
+</context>
+<context>
+    <name>DA::DAAppToolTipCatalog</name>
+    <message>
+        <source>Split Column</source>
+        <translation>分列</translation>
+    </message>
+    <message>
+        <source>Source column: %1</source>
+        <translation>源列：%1</translation>
+    </message>
+    <message>
+        <source>Region</source>
+        <translation>地区</translation>
+    </message>
+    <message>
+        <source>Split by &quot;,&quot;</source>
+        <translation>按「,」拆分</translation>
+    </message>
+    <message>
+        <source>Result: %1 columns</source>
+        <translation>结果 %1 列</translation>
+    </message>
+    <message>
+        <source>Source column kept</source>
+        <translation>原列保留</translation>
+    </message>
+    <message>
+        <source>Province</source>
+        <translation>省</translation>
+    </message>
+    <message>
+        <source>City</source>
+        <translation>市</translation>
+    </message>
+    <message>
+        <source>District</source>
+        <translation>区</translation>
+    </message>
+    <message>
+        <source>Zhejiang,Hangzhou,Xihu</source>
+        <translation>浙江,杭州,西湖</translation>
+    </message>
+    <message>
+        <source>Jiangsu,Nanjing,Xuanwu</source>
+        <translation>江苏,南京,玄武</translation>
+    </message>
+    <message>
+        <source>Guangdong,Shenzhen,Nanshan</source>
+        <translation>广东,深圳,南山</translation>
+    </message>
+    <message>
+        <source>Split one column into several by a delimiter, a regular expression or fixed widths; the source column is kept.</source>
+        <translation>按分隔符、正则或固定宽度拆成多列，原列保留。</translation>
+    </message>
+    <message>
+        <source>Select one column</source>
+        <translation>选中一列</translation>
+    </message>
+    <message>
+        <source>Choose a split mode</source>
+        <translation>选择拆分方式</translation>
+    </message>
+    <message>
+        <source>Preview and confirm</source>
+        <translation>预览并确认</translation>
+    </message>
+    <message>
+        <source>Data Operations &gt; Data Transform (or table context menu) · Undo with Ctrl+Z</source>
+        <translation>入口：数据操作 &gt; 数据变换（或表体右键） · Ctrl+Z 可撤销</translation>
+    </message>
 </context>
 </TS>

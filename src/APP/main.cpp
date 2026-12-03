@@ -8,11 +8,15 @@
 #endif
 // Qt
 #include <QCommandLineParser>
+#include <QTimer>
+#include <QToolButton>
 #include <QProcess>
 #include <QObject>
 #include <QApplication>
 #include <QDebug>
 #include "DALogCategory.h"
+#include "Common/ToolTip/DAToolTipManager.h"
+#include "Common/ToolTip/DARichToolTip.h"
 #include <QLocale>
 #include <QFileInfo>
 #include <QFile>
@@ -45,6 +49,8 @@ void setupLogger(const DA::DAAppConfig& cfg);
 
 const static QString CS_CMD_IMPORTDATA = QStringLiteral("import-data");
 const static QString CS_CMD_NOSPLASH   = QStringLiteral("no-splash");
+const static QString CS_CMD_TOOLTIPPREVIEW = QStringLiteral("tooltip-preview");
+const static QString CS_CMD_TOOLTIPSHOT    = QStringLiteral("tooltip-shot");
 // 初始化所有命令
 void initCommandLine(QCommandLineParser* cmd);
 
@@ -237,6 +243,36 @@ int main(int argc, char* argv[])
         splash->showMessage(QObject::tr("Ready"));  // cn:启动完成
     }
     w.show();
+    // 开发预览：--tooltip-preview <actionId> 直接展示指定动作的富 Tooltip（便于核对效果/截图）
+    if (cmdParser.isSet(CS_CMD_TOOLTIPPREVIEW)) {
+        const QString tooltipId = cmdParser.value(CS_CMD_TOOLTIPPREVIEW);
+        QTimer::singleShot(1500, &w, [&w, tooltipId] {
+            QToolButton* anchor = nullptr;
+            const QList< QToolButton* > buttons = w.findChildren< QToolButton* >();
+            for (QToolButton* button : buttons) {
+                if (button->defaultAction() && button->defaultAction()->objectName() == tooltipId) {
+                    anchor = button;
+                    break;
+                }
+            }
+            if (anchor && !anchor->isVisible()) {
+                anchor = nullptr;  // 隐藏上下文标签页里的按钮不能作为定位锚点
+            }
+            if (!DA::DAToolTipManager::instance().preview(tooltipId, anchor ? static_cast< QWidget* >(anchor) : &w)) {
+                qWarning() << "tooltip-preview: no registered content for" << tooltipId;
+            }
+        });
+        // 开发截图：直接抓取 Tooltip 窗口（不依赖屏幕截图/焦点）
+        const QString tooltipShotPath = cmdParser.value(CS_CMD_TOOLTIPSHOT);
+        if (!tooltipShotPath.isEmpty()) {
+            QTimer::singleShot(2200, &w, [tooltipShotPath] {
+                const QPixmap shot = DA::DARichToolTip::instance()->grab();
+                if (!shot.save(tooltipShotPath)) {
+                    qWarning() << "tooltip-shot: failed to save" << tooltipShotPath;
+                }
+            });
+        }
+    }
     if (splash) {
         splash->finish(&w);
         delete splash;
@@ -277,6 +313,16 @@ void initCommandLine(QCommandLineParser* cmd)
                                     "the splash window blocking the IDE")  // cn:禁用启动画面，适用于调试时避免启动窗口遮挡IDE
     );
     cmd->addOption(noSplashOption);
+    QCommandLineOption tooltipPreviewOption(
+        CS_CMD_TOOLTIPPREVIEW,
+        QCoreApplication::translate("main", "Preview a rich tooltip by action objectName (development)"),
+        "actionId");
+    cmd->addOption(tooltipPreviewOption);
+    QCommandLineOption tooltipShotOption(
+        CS_CMD_TOOLTIPSHOT,
+        QCoreApplication::translate("main", "Save the previewed rich tooltip to a PNG (development)"),
+        "path");
+    cmd->addOption(tooltipShotOption);
 }
 
 /**
