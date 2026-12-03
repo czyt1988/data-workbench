@@ -360,7 +360,7 @@ python scripts/tooltip_assets/gen_catalog.py                    # 生成 C++ 文
 src/DAGui/Common/ToolTip/resources/tooltips/actionSplitColumn/
   manifest.json          # animation.height=132, light/dark 文件
   tooltip.html           # 标题/摘要 + <!--ANIMATION--> + 步骤/页脚
-  anim_light.webp        # 428×132，49 帧；当前示例含中文表头
+  anim_light.webp        # 428×132，24 帧，2x，无文字
   anim_dark.webp
 ```
 
@@ -375,8 +375,10 @@ src/DAGui/Common/ToolTip/resources/tooltips/actionSplitColumn/
 
 ### 12.3 现状说明
 
-- 当前示例 WebP 由原型帧导出，**包含中文表头**；正式素材应做无文字版，或按语言出多套。这一点在 B1 批次开始前统一。
-- 示例 WebP 为 1x；正式素材建议 2x。
+- 该素材现已由 `scripts/tooltip_assets`（见 §8.4）生成，源码在
+  `scenes/data.py` 的 `data_split_column` 与 `texts/data.py` 的 `actionSplitColumn`：
+  2x、无文字、浅/深两套，改一版重跑脚本即可。
+- 早期手工样例会烘焙中文表头、且只有 1x，已不再使用；新素材统一无文字，文案全部走 `.ts`。
 - 旧的 `DASplitColumnDiagram` 类已删除；代码绘制路径仅保留为特殊数据驱动场景的扩展点，不再作为常规方案。
 
 ### 12.4 新增一条 T3 的检查清单
