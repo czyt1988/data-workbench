@@ -1,6 +1,6 @@
 # DASignalAnalysis 插件开发指南
 
-通用时序信号分析插件：主页「创建」面板有一个「信号分析」入口（惰性创建中央页面，与绘图/表格/工作流并列），
+通用时序信号分析插件：开始标签页「工具箱」gallery 的「数据分析」分组里有一个「信号分析」入口（惰性创建中央页面，与绘图/表格/工作流并列），
 页面内每个信号一个标签页；丝带不再占用常驻顶级标签页，只在信号分析页获得焦点时出现
 「分析设置」「信号显示」两个上下文标签页。信号只认「采样率 + 通道 + 时间原点」，
 音频是一等导入格式，但不是唯一格式。
@@ -32,7 +32,7 @@ plugins/DASignalAnalysis/
 ├── DASignalAnalysisPlugin.*      # 插件主类：initialize/finalize/retranslate/createArchiveTask/createSettingPage
 ├── DASignalAnalysisUI.h          # 界面层单类 DASignalAnalysisUI（动作/面板/视图/缓存等全部状态都在这里）
 ├── DASignalAnalysisUI.cpp        # 生命周期与装配：initialize/finalize、页面惰性创建、上下文标签显隐、错误上报
-├── DASignalAnalysisUIRibbon.cpp  # 丝带构建：主页入口 +「分析设置」「信号显示」两页 + 播放工具栏 + 峰值窗口
+├── DASignalAnalysisUIRibbon.cpp  # 丝带构建：工具箱入口 +「分析设置」「信号显示」两页 + 播放工具栏 + 峰值窗口
 ├── DASignalAnalysisUIDisplay.cpp # 显示页同步与显示类槽：sync*、色带、dB、时间格式、布局预设、测量 ▾
 ├── DASignalAnalysisUIImport.cpp  # 导入与信号标签：三入口、加入页面、视图连接、重新指定来源
 ├── DASignalAnalysisUIAnalysis.cpp# 参数与计算：参数读写、分级重算、内存预算、后台结果回填、状态栏进度
@@ -153,8 +153,9 @@ plugins/DASignalAnalysis/
 
 11. **插件必须能热卸载干净。** 动作经宿主 `DAActionsInterface` 创建/销毁；`CDockWidget*` 与页面指针
     用 `QPointer`（宿主可能先销毁 dockManager）；对话框以页面为父；`finalize()` 清理峰值窗口、页面
-    dock、播放器、worker、上下文标签与动作，并摘掉主页「创建」panel 里注入的按钮（只摘按钮、不删宿主
-    panel）；且 `mUI`/`mContextCategory` 为空时**不能提前 return**（后续动作清理必须执行）。
+    dock、播放器、worker、上下文标签与动作，并经 `DARibbonAreaInterface::removeToolboxAction` 摘掉
+    工具箱 gallery 里的条目（先摘条目再销毁动作，分组归宿主所有）；且 `mUI`/`mContextCategory` 为空时
+    **不能提前 return**（后续动作清理必须执行）。
     设置页指针不得长期缓存（宿主每次打开设置对话框都重建，见 §4.9）。
 
 12. **类型转换边界照根 AGENTS.md 执行。** 任何 `.cpp` 出现「Qt 类型进 Python」（`attr(...)(QString)`、
@@ -180,11 +181,13 @@ plugins/DASignalAnalysis/
 
 ### 4.1 页面惰性加载与丝带入口
 
-- `initialize()` 只建主页「创建」panel 的「信号分析」入口（`installHomeEntry()`）、上下文标签两页、动作与
+- `initialize()` 只建开始标签页「工具箱」gallery 里的「信号分析」入口（`installToolboxEntry()`）、上下文标签两页、动作与
   后台 worker，**不建**中央页面和峰值窗口——多数用户用不到信号分析，程序启动不该多出一个空标签页。
-- 插件**不再占用顶级丝带标签页**：入口是宿主主页「创建」panel 里注入的一个 Large 按钮（动作
-  `actionSignalOpenPage`，objectName 沿用旧值），卸载时只摘按钮、不删宿主 panel。宿主 panel 按
-  `DA::UiNames::Ribbon::MainCreatePanel` 查找，找不到只 `qWarning`，不影响工程恢复等其它建页路径。
+- 插件**不占用顶级丝带标签页，也不往主程序「创建」面板注入**：入口是宿主「工具箱」gallery 里
+  「数据分析」分组的一个动作（动作 `actionSignalOpenPage`，objectName 沿用旧值），经
+  `DARibbonAreaInterface::addToolboxAction(tr("Data Analysis"), action)` 注入；卸载时用
+  `removeToolboxAction` 摘掉条目（必须在销毁动作之前，否则 gallery 条目会留下悬空动作指针）。
+  宿主工具箱不存在时只 `qWarning`，不影响工程恢复等其它建页路径。
 - 页面统一走 `ensurePageCreated()`：建页面 + 连接导入/标签事件 + 建峰值窗口 + 播放器控制条 + 读色带偏好。
   三个导入槽、`addSignalAndActivate`、`restoreState`、主页「信号分析」入口都先调它。
 - `openSignalAnalysisPage()`：首次调用创建页面；页面已关闭时恢复显示并 raise；打开后丝带默认停在

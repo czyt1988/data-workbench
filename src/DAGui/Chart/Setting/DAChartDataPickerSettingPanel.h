@@ -30,6 +30,8 @@ class DAFigureWidget;
  * - PID_TextAlignment: 文字对齐
  * - PID_TextOffsetX: 文字偏移X
  * - PID_TextOffsetY: 文字偏移Y
+ * - PID_TextColumnLayoutEnabled: 是否启用提示框自动多列排布
+ * - PID_MaxTextColumns: 提示框最大列数
  * - PID_PickerGroupEnabled: 拾取器联动开关（Figure级别）
  *
  * @see DAPropertyPanelContainerWidget
@@ -52,6 +54,8 @@ public:
         PID_TextAlignment,
         PID_TextOffsetX,
         PID_TextOffsetY,
+        PID_TextColumnLayoutEnabled,
+        PID_MaxTextColumns,
         PID_PickerGroupEnabled
     };
 

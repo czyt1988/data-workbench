@@ -137,6 +137,7 @@ nav:
           - 设置类窗体规范: zh/dev-guide/ui/settingwidget-standard.md
           - 创建设置面板: zh/dev-guide/ui/creating-setting-panel.md
           - 设置上下文提供者: zh/dev-guide/ui/setting-context-provider.md
+          - 富 Tooltip 规范与流程: zh/dev-guide/ui/rich-tooltip.md
       - 架构说明:
           - 架构设计: zh/dev-guide/architecture/architecture.md
           - 模块依赖关系: zh/dev-guide/architecture/module-dependency.md

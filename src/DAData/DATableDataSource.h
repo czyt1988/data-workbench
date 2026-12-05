@@ -1,5 +1,6 @@
 #ifndef DATABLEDATASOURCE_H
 #define DATABLEDATASOURCE_H
+#include <QList>
 #include <QString>
 #include <QVariant>
 #include <QVariantList>
@@ -34,6 +35,11 @@ public:
     virtual std::size_t tableColumnCount() const = 0;
     // 列名
     virtual QString tableColumnName(std::size_t column) const = 0;
+    // 批量列名（列序）：一次取全部列名。schema 属低开销操作，需要「逐列看名字」
+    // 的消费方（重名 occurrence 消歧等）必须走本接口——逐列调 tableColumnName 在
+    // 跨语言数据源（pandas 等）上是逐个跨界调用，宽表上会被列数放大成卡顿。
+    // 默认实现退化为逐列调用；支持批量的源应重写。
+    virtual QList< QString > tableColumnNames() const;
     // 列类型（QMetaType类型id），无法确定时返回QMetaType::UnknownType
     virtual int tableColumnType(std::size_t column) const;
     // 批量取从startRow开始的rowCount行，失败返回无效的DATableDataBlock

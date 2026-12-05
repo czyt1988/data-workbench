@@ -4,7 +4,7 @@
  *
  * 本文件只负责「装配与调度」：
  * - 下拉菜单的创建（buildMenu）
- * - 固定标签页：主页、数据、视图、绘图（内容较短，直接写在本文件）
+ * - 固定标签页：开始、数据、视图、绘图（内容较短，直接写在本文件）
  * - 整体装配顺序（buildRibbon）与上下文标签页的互斥显隐
  * - 撤销/重做 action 的生成、快速访问栏
  * - Backstage 应用面板与右上角按钮区
@@ -28,6 +28,8 @@
 #include "SARibbonBar.h"
 #include "SARibbonCategory.h"
 #include "SARibbonPanel.h"
+#include "SARibbonGallery.h"
+#include "SARibbonGalleryGroup.h"
 #include "SARibbonLineWidgetContainer.h"
 #include "SARibbonApplicationButton.h"
 #include "SARibbonQuickAccessBar.h"
@@ -170,11 +172,13 @@ void DAAppRibbonArea::resetText()
 {
     ribbonBar()->applicationButton()->setText(tr("File"));  // cn:文件
 
-    mCategoryMain->setCategoryName(tr("Main"));           // cn:主页
-    mPannelMainFileOpt->setPanelName(tr("File"));         // cn:文件
-    mPannelMainClipboard->setPanelName(tr("Clipboard"));  // cn:剪贴板
-    mPannelMainCreate->setPanelName(tr("Create"));        // cn:创建
-    mPannelSetting->setPanelName(tr("Config"));           // cn:配置
+    mCategoryStart->setCategoryName(tr("Start"));         // cn:开始
+    mPannelStartFile->setPanelName(tr("File"));           // cn:文件
+    mPannelStartClipboard->setPanelName(tr("Clipboard"));  // cn:剪贴板
+    mPannelStartUndo->setPanelName(tr("Undo"));           // cn:撤销
+    mPannelStartCreate->setPanelName(tr("Create"));       // cn:创建
+    mPannelStartToolbox->setPanelName(tr("Toolbox"));     // cn:工具箱
+    mPannelStartSetting->setPanelName(tr("Config"));      // cn:配置
     mCategoryData->setCategoryName(tr("Data"));           // cn:数据
     mPannelDataOperate->setPanelName(tr("Dataset"));      // cn:数据集
     mPannelDataExport->setPanelName(tr("Export"));        // cn:导出
@@ -184,26 +188,26 @@ void DAAppRibbonArea::resetText()
     mPannelViewMainView->setPanelName(tr("Display"));  // cn:视图显示
     mPannelViewLayout->setPanelName(tr("Layout"));     // cn:布局
 
-    mContextDataFrame->setContextTitle(tr("DataFrame"));                      // cn:DataFrame
-    mCategoryDataframeTableOperate->setCategoryName(tr("Table Operations"));  // cn:表格操作
-    mPannelDataframeOperateAxes->setPanelName(tr("Rows & Columns"));           // cn:行与列
-    mPannelDataframeOperateColumn->setPanelName(tr("Column"));                // cn:列
-    mPannelDataframeOperateDType->setPanelName(tr("Type & Format"));          // cn:类型与格式
-    mPannelDataframeOperateEdit->setPanelName(tr("Edit"));                    // cn:编辑
-    mPannelDataframeOperateView->setPanelName(tr("View"));                    // cn:视图
-    mCategoryDataframeDataOperate->setCategoryName(tr("Data Operations"));    // cn:数据操作
-    mPannelDataframeDataOperateSortFilter->setPanelName(tr("Sort & Filter"));   // cn:排序与筛选
-    mPannelDataframeDataOperateComputed->setPanelName(tr("Computed Column"));  // cn:计算列
-    mPannelDataframeDataOperateTransform->setPanelName(tr("Data Transform"));  // cn:数据变换
+    mContextDataFrame->setContextTitle(tr("DataFrame"));                         // cn:DataFrame
+    mCategoryDataframeTableOperate->setCategoryName(tr("Table Operations"));     // cn:表格操作
+    mPannelDataframeOperateAxes->setPanelName(tr("Rows & Columns"));             // cn:行与列
+    mPannelDataframeOperateColumn->setPanelName(tr("Column"));                   // cn:列
+    mPannelDataframeOperateDType->setPanelName(tr("Type & Format"));             // cn:类型与格式
+    mPannelDataframeOperateEdit->setPanelName(tr("Edit"));                       // cn:编辑
+    mPannelDataframeOperateView->setPanelName(tr("View"));                       // cn:视图
+    mCategoryDataframeDataOperate->setCategoryName(tr("Data Operations"));       // cn:数据操作
+    mPannelDataframeDataOperateSortFilter->setPanelName(tr("Sort & Filter"));    // cn:排序与筛选
+    mPannelDataframeDataOperateComputed->setPanelName(tr("Computed Column"));    // cn:计算列
+    mPannelDataframeDataOperateTransform->setPanelName(tr("Data Transform"));    // cn:数据变换
     mPannelDataframeDataOperateValidation->setPanelName(tr("Data Validation"));  // cn:数据校验
-    mCategoryDataframeStyle->setCategoryName(tr("Table Style"));               // cn:表格样式
-    mPannelDataframeStyleFill->setPanelName(tr("Fill"));                       // cn:底色
-    mPannelDataframeStyleFont->setPanelName(tr("Font"));                       // cn:字体
-    mPannelDataframeStyleClear->setPanelName(tr("Clear"));                     // cn:清除
-    mPannelDataframeStyleConditional->setPanelName(tr("Conditional"));         // cn:条件格式
-    mPannelDataframeStyleView->setPanelName(tr("View"));                       // cn:视图
-    mComboxColumnTypesContainer->setPrefix(tr("Type"));                        // cn:类型
-    mComboxDisplayFormatContainer->setPrefix(tr("Format"));                    // cn:格式
+    mCategoryDataframeStyle->setCategoryName(tr("Table Style"));                 // cn:表格样式
+    mPannelDataframeStyleFill->setPanelName(tr("Fill"));                         // cn:底色
+    mPannelDataframeStyleFont->setPanelName(tr("Font"));                         // cn:字体
+    mPannelDataframeStyleClear->setPanelName(tr("Clear"));                       // cn:清除
+    mPannelDataframeStyleConditional->setPanelName(tr("Conditional"));           // cn:条件格式
+    mPannelDataframeStyleView->setPanelName(tr("View"));                         // cn:视图
+    mComboxColumnTypesContainer->setPrefix(tr("Type"));                          // cn:类型
+    mComboxDisplayFormatContainer->setPrefix(tr("Format"));                      // cn:格式
 
     mContextWorkflow->setContextTitle(tr("Workflow"));  // cn:工作流
     // 表格
@@ -246,9 +250,8 @@ void DAAppRibbonArea::resetText()
     mMenus.viewLineMarkers->setTitle(tr("View Marker"));    // cn:视图标记
     mMenus.viewLineMarkers->setToolTip(tr("View Marker"));  // cn:视图标记
     //
-    mMenus.exportWorkflowSceneToImage->setTitle(tr("Export Image"));  // cn:导出为图片
-    mMenus.exportWorkflowSceneToImage->setToolTip(
-        tr("Export Workflow Graphics Scene To Image"));  // cn:把工作流的场景导出为图片
+    mMenus.exportWorkflowSceneToImage->setTitle(tr("Export Image"));                               // cn:导出为图片
+    mMenus.exportWorkflowSceneToImage->setToolTip(tr("Export Workflow Graphics Scene To Image"));  // cn:把工作流的场景导出为图片
 }
 
 /**
@@ -267,7 +270,7 @@ void DAAppRibbonArea::buildRibbon()
 
     ribbon->showMinimumModeButton();
     // 固定标签页
-    buildRibbonMainCategory(ribbon);
+    buildRibbonStartCategory(ribbon);
     buildRibbonDataCategory(ribbon);
     buildRibbonViewCategory(ribbon);
     buildRibbonFigureCategory(ribbon);
@@ -285,57 +288,75 @@ void DAAppRibbonArea::buildRibbon()
 }
 
 /**
- * @brief 构建主页标签
+ * @brief 构建开始标签（对齐 Office 命名，原「主页」标签）
  * objectname=da-ribbon-category-main
  *
- * 结构：文件、剪贴板、创建、配置；运行/停止只在工作流上下文的运行页提供。
+ * 结构：文件、剪贴板、撤销重做、创建、工具箱、配置。
+ * - 撤销/重做属于「编辑历史」，与剪贴板无关，单独一个面板，用 Small 按钮；
+ * - 创建面板只放主程序自己的三个入口，插件不许往里注入（插件面板由插件自己插到创建之后）；
+ * - 工具箱面板内嵌 gallery，工具全部由插件通过 DARibbonAreaInterface::addToolboxAction 注入。
+ * 运行/停止只在工作流上下文的运行页提供。
  * @param ribbon ribbon 栏（由 buildRibbon 注入）
  */
-void DAAppRibbonArea::buildRibbonMainCategory(SARibbonBar* ribbon)
+void DAAppRibbonArea::buildRibbonStartCategory(SARibbonBar* ribbon)
 {
-    mCategoryMain = new SARibbonCategory(app());
-    mCategoryMain->setObjectName(QString::fromUtf8(UiNames::Ribbon::MainCategory));
+    mCategoryStart = new SARibbonCategory(app());
+    mCategoryStart->setObjectName(QString::fromUtf8(UiNames::Ribbon::StartCategory));
 
     // 文件面板：打开、保存、另存为
-    mPannelMainFileOpt = new SARibbonPanel(mCategoryMain);
-    mPannelMainFileOpt->setObjectName(QString::fromUtf8(UiNames::Ribbon::MainCommonPanel));
-    mPannelMainFileOpt->addLargeAction(mActions->actionOpen);
-    mPannelMainFileOpt->addSmallAction(mActions->actionSave);
-    mPannelMainFileOpt->addSmallAction(mActions->actionSaveAs);
-    mCategoryMain->addPanel(mPannelMainFileOpt);
+    mPannelStartFile = new SARibbonPanel(mCategoryStart);
+    mPannelStartFile->setObjectName(QString::fromUtf8(UiNames::Ribbon::StartFilePanel));
+    mPannelStartFile->addLargeAction(mActions->actionOpen);
+    mPannelStartFile->addSmallAction(mActions->actionSave);
+    mPannelStartFile->addSmallAction(mActions->actionSaveAs);
+    mCategoryStart->addPanel(mPannelStartFile);
 
-    // 剪贴板面板：撤销、重做、剪切、复制、粘贴、删除、全选
-    // 撤销/重做由 QUndoGroup 生成（buildRedoUndo 中创建）；
-    // 剪切、复制、粘贴、删除、全选由 DAAppController 按焦点路由到工作流、表格或图表
-    mPannelMainClipboard = new SARibbonPanel(mCategoryMain);
-    mPannelMainClipboard->setObjectName(QString::fromUtf8(UiNames::Ribbon::MainClipboardPanel));
-    mPannelMainClipboard->addMediumAction(mActions->actionUndo);
-    mPannelMainClipboard->addMediumAction(mActions->actionRedo);
-    mPannelMainClipboard->addSeparator();
-    mPannelMainClipboard->addSmallAction(mActions->actionCut);
-    mPannelMainClipboard->addSmallAction(mActions->actionCopy);
-    mPannelMainClipboard->addSmallAction(mActions->actionPaste);
-    mPannelMainClipboard->addSmallAction(mActions->actionDelete);
-    mPannelMainClipboard->addSmallAction(mActions->actionSelectAll);
-    mCategoryMain->addPanel(mPannelMainClipboard);
+    // 剪贴板面板：剪切、复制、粘贴、删除、全选
+    // 全部由 DAAppController 按焦点路由到工作流、表格或图表
+    mPannelStartClipboard = new SARibbonPanel(mCategoryStart);
+    mPannelStartClipboard->setObjectName(QString::fromUtf8(UiNames::Ribbon::StartClipboardPanel));
+    mPannelStartClipboard->addSmallAction(mActions->actionCut);
+    mPannelStartClipboard->addSmallAction(mActions->actionCopy);
+    mPannelStartClipboard->addSmallAction(mActions->actionPaste);
+    mPannelStartClipboard->addSmallAction(mActions->actionDelete);
+    mPannelStartClipboard->addSmallAction(mActions->actionSelectAll);
+    mCategoryStart->addPanel(mPannelStartClipboard);
 
-    // 创建面板：添加数据、添加绘图、新建工作流
-    mPannelMainCreate = new SARibbonPanel(mCategoryMain);
-    mPannelMainCreate->setObjectName(QString::fromUtf8(UiNames::Ribbon::MainCreatePanel));
-    mPannelMainCreate->addLargeAction(mActions->actionAddData);
-    mPannelMainCreate->addLargeAction(mActions->actionAddFigure);
-    mPannelMainCreate->addLargeAction(mActions->actionWorkflowNew);
-    mCategoryMain->addPanel(mPannelMainCreate);
+    // 撤销重做面板：撤销、重做
+    // 与剪贴板无关，独立成面板（对齐 Office 的 Undo 面板）；动作由 buildRedoUndo 用 QUndoGroup 生成
+    mPannelStartUndo = new SARibbonPanel(mCategoryStart);
+    mPannelStartUndo->setObjectName(QString::fromUtf8(UiNames::Ribbon::StartUndoPanel));
+    mPannelStartUndo->addSmallAction(mActions->actionUndo);
+    mPannelStartUndo->addSmallAction(mActions->actionRedo);
+    mCategoryStart->addPanel(mPannelStartUndo);
+
+    // 创建面板：添加数据、添加绘图、新建工作流（插件不得往本面板注入按钮）
+    mPannelStartCreate = new SARibbonPanel(mCategoryStart);
+    mPannelStartCreate->setObjectName(QString::fromUtf8(UiNames::Ribbon::StartCreatePanel));
+    mPannelStartCreate->addLargeAction(mActions->actionAddData);
+    mPannelStartCreate->addLargeAction(mActions->actionAddFigure);
+    mPannelStartCreate->addLargeAction(mActions->actionWorkflowNew);
+    mCategoryStart->addPanel(mPannelStartCreate);
+
+    // 工具箱面板：内嵌 gallery，主程序不预置按钮，工具全部由插件注入（见接口层同名的三个接口）。
+    // gallery 支持分组（展开后按组显示）；横向可拉伸，最大宽度限制为 500px。
+    mPannelStartToolbox = new SARibbonPanel(mCategoryStart);
+    mPannelStartToolbox->setObjectName(QString::fromUtf8(UiNames::Ribbon::StartToolboxPanel));
+    mToolboxGallery = mPannelStartToolbox->addGallery(true);
+    if (mToolboxGallery) {
+        mToolboxGallery->setMaximumWidth(500);
+    }
+    mCategoryStart->addPanel(mPannelStartToolbox);
 
     // 配置面板：设置、插件管理、关于
-    mPannelSetting = new SARibbonPanel(mCategoryMain);
-    mPannelSetting->setObjectName(QString::fromUtf8(UiNames::Ribbon::MainSettingPanel));
-    mPannelSetting->addLargeAction(mActions->actionSetting);
-    mPannelSetting->addLargeAction(mActions->actionPluginManager);
-    mPannelSetting->addLargeAction(mActions->actionAbout);
-    mCategoryMain->addPanel(mPannelSetting);
+    mPannelStartSetting = new SARibbonPanel(mCategoryStart);
+    mPannelStartSetting->setObjectName(QString::fromUtf8(UiNames::Ribbon::StartSettingPanel));
+    mPannelStartSetting->addLargeAction(mActions->actionSetting);
+    mPannelStartSetting->addLargeAction(mActions->actionPluginManager);
+    mPannelStartSetting->addLargeAction(mActions->actionAbout);
+    mCategoryStart->addPanel(mPannelStartSetting);
 
-    ribbon->addCategoryPage(mCategoryMain);  // 主页
+    ribbon->addCategoryPage(mCategoryStart);  // 开始
 }
 
 /**
@@ -477,14 +498,14 @@ void DAAppRibbonArea::buildRibbonFigureCategory(SARibbonBar* ribbon)
  * @brief 设置dock区，构建ribbon及菜单
  *
  * 装配顺序：菜单 -> 撤销/重做动作 -> ribbon -> 文本。
- * 撤销/重做必须先于 ribbon 构建：主页剪贴板面板会直接引用这两个 action。
+ * 撤销/重做必须先于 ribbon 构建：开始标签的撤销重做面板会直接引用这两个 action。
  * @param dock dock 区（由 DAAppUI 注入）
  */
 void DAAppRibbonArea::setDockingArea(DAAppDockingArea* dock)
 {
     mDockArea = dock;
     buildMenu();
-    // Undo/Redo 由 QUndoGroup 生成，必须先于 buildRibbon 创建（主页剪贴板面板会直接引用）
+    // Undo/Redo 由 QUndoGroup 生成，必须先于 buildRibbon 创建（开始标签的撤销重做面板会直接引用）
     buildRedoUndo();
     buildRibbon();
     resetText();
@@ -501,18 +522,18 @@ SARibbonBar* DAAppRibbonArea::ribbonBar() const
 }
 
 /**
- * @brief mian标签
- * @return
+ * @brief 获取开始标签（对齐 Office 命名，原「主页」标签）
+ * @return 开始标签的category
  */
-SARibbonCategory* DAAppRibbonArea::getRibbonCategoryMain() const
+SARibbonCategory* DAAppRibbonArea::getRibbonCategoryStart() const
 {
-    return (mCategoryMain);
+    return (mCategoryStart);
 }
 
 /**
  * @brief 通过DACommandInterface构建redo/undo的action
  *
- * 生成的 action 会挂到快速访问栏，并被主页剪贴板面板引用，
+ * 生成的 action 会挂到快速访问栏，并被开始标签的撤销重做面板引用，
  * 因此本函数必须早于 buildRibbon() 调用。
  */
 void DAAppRibbonArea::buildRedoUndo()

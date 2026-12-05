@@ -4520,13 +4520,23 @@
     </message>
     <message>
         <location line="-1"/>
-        <source>Main</source>
-        <translation>Main</translation>
+        <source>Start</source>
+        <translation>Start</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Config</source>
         <translation>Config</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Toolbox</source>
+        <translation>Toolbox</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Undo</source>
+        <translation>Undo</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -4947,6 +4957,14 @@
         <location filename="../APP/Ribbon/DAAppRibbonAreaTable.cpp" line="+25"/>
         <source>Data Validation</source>
         <translation>Data Validation</translation>
+    </message>
+</context>
+<context>
+    <name>DA::DARibbonAreaInterface</name>
+    <message>
+        <location filename="../DAInterface/DARibbonAreaInterface.cpp" line="+1"/>
+        <source>Tools</source>
+        <translation>Tools</translation>
     </message>
 </context>
 <context>

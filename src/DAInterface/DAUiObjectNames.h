@@ -26,7 +26,7 @@ namespace UiNames
 namespace Ribbon
 {
 // ---- 固定 category ----
-constexpr char MainCategory[]   = "da-ribbon-category-main";    ///< 主页标签
+constexpr char StartCategory[]  = "da-ribbon-category-main";    ///< 开始标签（对齐 Office 命名；值沿用历史 "main"，参与插件查找与 UI 状态持久化）
 constexpr char DataCategory[]   = "da-ribbon-category-data";    ///< 数据标签
 constexpr char ViewCategory[]   = "da-ribbon-category-view";    ///< 视图标签
 constexpr char FigureCategory[] = "da-ribbon-category-figure";  ///< 绘图标签
@@ -47,12 +47,15 @@ constexpr char WorkflowRunCategory[]      = "da-ribbon-category-workflow.run";  
 constexpr char ChartStyleCategory[]       = "da-ribbon-category-chart.style";        ///< 图表样式category
 constexpr char ChartEditCategory[]        = "da-ribbon-category-chart.edit";         ///< 图表编辑category
 constexpr char StatsOperateCategory[]     = "da-ribbon-category-stats.operate";      ///< 统计操作category
-// ---- 主页标签下的 panel ----
-constexpr char MainCommonPanel[] =
-    "da-ribbon-pannel-main.common";  ///< 主页文件操作pannel（历史命名，前缀与其他panel不一致，保持兼容）
-constexpr char MainClipboardPanel[] = "da-pannel-main.clipboard";  ///< 主页剪贴板pannel
-constexpr char MainCreatePanel[]    = "da-pannel-main.create";     ///< 主页创建pannel
-constexpr char MainSettingPanel[]   = "da-pannel-main.setting";    ///< 主页设置pannel
+// ---- 开始标签下的 panel ----
+// 面板排列：文件 -> 剪贴板 -> 撤销重做 -> 创建 -> [插件面板] -> 工具箱 -> 配置
+constexpr char StartFilePanel[] =
+    "da-ribbon-pannel-main.common";  ///< 开始-文件操作pannel（历史命名，前缀与其他panel不一致，保持兼容）
+constexpr char StartClipboardPanel[] = "da-pannel-main.clipboard";  ///< 开始-剪贴板pannel
+constexpr char StartUndoPanel[]      = "da-pannel-main.undo";       ///< 开始-撤销重做pannel
+constexpr char StartCreatePanel[]    = "da-pannel-main.create";     ///< 开始-创建pannel
+constexpr char StartToolboxPanel[]   = "da-pannel-main.toolbox";    ///< 开始-工具箱pannel（内含 gallery）
+constexpr char StartSettingPanel[]   = "da-pannel-main.setting";    ///< 开始-配置pannel
 // ---- 数据标签下的 panel ----
 constexpr char DataOperatePanel[] = "da-pannel-data.data-opt";  ///< 数据操作pannel
 constexpr char DataExportPanel[]  = "da-pannel-data.export";    ///< 数据导出pannel

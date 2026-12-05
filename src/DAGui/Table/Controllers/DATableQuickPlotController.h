@@ -72,8 +72,9 @@ public:
     void detach();
 
 private:
-    // 按数据列清单构造请求（含整表列清单）
-    DA::DATableChartRequest buildRequestFromDataColumns(const QList< int >& dataColumns) const;
+    // 按数据列清单构造请求（includeAllColumns=true 时附带整表列清单）
+    DA::DATableChartRequest buildRequestFromDataColumns(const QList< int >& dataColumns,
+                                                        bool includeAllColumns) const;
     // 懒建表格子窗口容器（宿主=hostWidget；允许区域=主视口）
     DATableChildWindowContainer* tableChildWindowContainer();
     // 子窗口允许区域（主视口在宿主部件坐标系下的矩形；无视图回退窗格容器）

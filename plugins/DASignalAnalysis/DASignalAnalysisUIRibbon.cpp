@@ -59,29 +59,31 @@ QAction* DASignalAnalysisUI::createRibbonIconAction(const char* objectName, cons
 }
 
 /**
- * @brief 主页「创建」panel 注入「信号分析」入口（插件不再占用顶级丝带标签页）
+ * @brief 往开始标签的「工具箱」gallery 注入「信号分析」入口（插件不占顶级丝带标签页，也不进创建面板）
  *
- * 动作 objectName 沿用 actionSignalOpenPage，点击走 openSignalAnalysisPage()（页面惰性创建）；
- * 宿主面板按 DA::UiNames::Ribbon::MainCreatePanel 查找，找不到时只告警、不影响其它功能
- * （工程恢复等路径仍可创建页面）。卸载时只摘按钮，不删宿主 panel（见 finalize()）。
+ * 入口是工具箱 gallery 里「数据分析」分组的一个动作；动作 objectName 沿用 actionSignalOpenPage，
+ * 点击走 openSignalAnalysisPage()（页面惰性创建）。注入走宿主接口
+ * DARibbonAreaInterface::addToolboxAction，宿主未构建工具箱时只告警、不影响其它功能
+ * （工程恢复等路径仍可创建页面）。卸载时用 removeToolboxAction 摘掉条目（见 finalize()）。
  */
-void DASignalAnalysisUI::installHomeEntry()
+void DASignalAnalysisUI::installToolboxEntry()
 {
     if (nullptr == mActions) {
-        qWarning() << "DASignalAnalysisUI::installHomeEntry: action interface is unavailable";
+        qWarning() << "DASignalAnalysisUI::installToolboxEntry: action interface is unavailable";
         return;
     }
     actionOpenSignalPage = mActions->createAction(
         "actionSignalOpenPage",
         (QString::fromUtf8(cIconPrefix) + QStringLiteral("showSignalAnalysis.svg")).toUtf8().constData());
     DARibbonAreaInterface* ribbonArea = (mUI ? mUI->getRibbonArea() : nullptr);
-    SARibbonPanel* createPanel =
-        (ribbonArea ? ribbonArea->getPanelByObjectName(QString::fromUtf8(UiNames::Ribbon::MainCreatePanel)) : nullptr);
-    if (nullptr == createPanel) {
-        qWarning() << "DASignalAnalysisUI::installHomeEntry: host main create panel not found";
+    if (nullptr == ribbonArea) {
+        qWarning() << "DASignalAnalysisUI::installToolboxEntry: ribbon area interface is unavailable";
         return;
     }
-    createPanel->addLargeAction(actionOpenSignalPage);
+    // 分组标题「数据分析」：本插件的工具在工具箱里归入自己的分组，不与其他插件的工具混排
+    if (nullptr == ribbonArea->addToolboxAction(tr("Data Analysis"), actionOpenSignalPage)) {  // cn:数据分析
+        qWarning() << "DASignalAnalysisUI::installToolboxEntry: host toolbox gallery is unavailable";
+    }
 }
 
 /**

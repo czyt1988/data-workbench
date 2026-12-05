@@ -84,8 +84,8 @@ bool DASignalAnalysisUI::initialize(DACoreInterface* core)
         "actionSignalCancelAnalysis",
         (QString::fromUtf8(cIconPrefix) + QStringLiteral("cancelAnalysis.svg")).toUtf8().constData());
     actionCancelAnalysis->setEnabled(false);  // 有任务在跑才可用
-    // 主页「创建」panel 一个入口 + 上下文标签两页（插件不再占用顶级丝带标签页）
-    installHomeEntry();
+    // 开始标签「工具箱」gallery 一个入口 + 上下文标签两页（插件不再占用顶级丝带标签页）
+    installToolboxEntry();
     buildSignalContextCategory();
     retranslateUi();
     // 无信号阶段：依赖信号的动作全部置灰（方案 §8.1）
@@ -807,13 +807,12 @@ void DASignalAnalysisUI::finalize()
         mPageDock = nullptr;
     }
     mPage = nullptr;
-    // 主页「创建」panel：只摘插件注入的按钮，不删宿主 panel（面板归宿主所有）。
+    // 开始标签「工具箱」gallery：只摘插件注入的条目，不删宿主的分组/gallery（归宿主所有）。
+    // 必须在销毁动作之前摘，否则 gallery 条目会留下悬空的动作指针。
     // mUI 为空时不能提前 return，后面的动作清理必须执行（铁律 11）
     if (mUI && actionOpenSignalPage) {
         if (DARibbonAreaInterface* ribbonArea = mUI->getRibbonArea()) {
-            SARibbonPanel* createPanel =
-                ribbonArea->getPanelByObjectName(QString::fromUtf8(UiNames::Ribbon::MainCreatePanel));
-            removeActionFromPanel(createPanel, actionOpenSignalPage);
+            ribbonArea->removeToolboxAction(actionOpenSignalPage);
         }
     }
     // 经宿主接口销毁全部动作（含上下文标签新增动作）

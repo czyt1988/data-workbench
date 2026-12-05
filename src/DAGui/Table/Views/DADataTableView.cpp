@@ -425,6 +425,9 @@ QMenu* DADataTableView::buildContextMenu(const QModelIndex& at)
     const int selColCount = selectedDataColumnCount();
     QAction* actSplitColumn = menu->addAction(QIcon(QStringLiteral(":/DAGui/icon/split-column.svg")),
                                               tr("Split Column..."));  // cn:分列...
+    // 与 Ribbon 动作共用同一个富 Tooltip 内容 ID；DAGui 不依赖 DAInterface，
+// 故用动态属性承载字面量（值必须与 UiNames::Action::SplitColumn 一致）
+    actSplitColumn->setProperty("daToolTipId", QStringLiteral("actionSplitColumn"));
     actSplitColumn->setEnabled(editable && selColCount == 1);
     connect(actSplitColumn, &QAction::triggered, this, &DADataTableView::splitColumnRequested);
     QAction* actMergeColumns = menu->addAction(QIcon(QStringLiteral(":/DAGui/icon/merge-columns.svg")),

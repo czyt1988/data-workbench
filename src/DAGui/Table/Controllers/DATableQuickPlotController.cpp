@@ -2,9 +2,11 @@
 #include "Table/Core/DATablePageContext.h"
 #include "Table/Core/DATableSelectionService.h"
 // qt
+#include <QHash>
 #include <QPoint>
 #include <QRect>
 #include <QSize>
+#include <QVector>
 #include <QWidget>
 #include <utility>
 // DAGui
@@ -43,65 +45,82 @@ DATableQuickPlotController::~DATableQuickPlotController()
  *
  * 有序选区经选区服务（视图顺序、隐藏列跳过）；列角色与基数判定走
  * DATableChartPlanner；惰性源标记随数据源探得。
- * @return 快速绘图请求
+ * @return 快速绘图请求（含整表列清单，设置区列下拉需要）
  */
 DA::DATableChartRequest DATableQuickPlotController::buildQuickPlotRequest() const
 {
     const DAData d = mCtx.data();
-    return buildRequestFromDataColumns(mSel.selectedDataColumnsInViewOrder(d.isDataFrame()));
+    return buildRequestFromDataColumns(mSel.selectedDataColumnsInViewOrder(d.isDataFrame()), true);
 }
 
 /**
  * @brief 按若干数据列构造请求（选区列 + 整表列清单）
  *
- * 整表列清单只按静态类型判定角色（不逐列取样本），供设置区列下拉换整表任意列。
+ * 整表列清单只按静态类型判定角色（不逐列取样本），供设置区列下拉换整表任意列；
+ * 「只规划图型」的入口（列头右键子菜单）传 includeAllColumns=false，不付这份代价。
+ *
+ * 列名一次取齐（DATableDataSource::tableColumnNames）：重名 occurrence 用
+ * 「名 → 已出现次数」一遍算出，不再逐列回扫比对——旧写法在 pandas 源上是
+ * O(列数²) 次跨界取名，297 列宽表上单次右键就要 6~20 秒（GUI 假死）。
+ * @param dataColumns 参与绘图的列（数据列号，顺序即参数顺序）
+ * @param includeAllColumns 是否同时构造整表列清单（设置区列下拉用）
  */
 DA::DATableChartRequest DATableQuickPlotController::buildRequestFromDataColumns(
-    const QList< int >& dataColumns) const
+    const QList< int >& dataColumns,
+    bool includeAllColumns) const
 {
     DA::DATableChartRequest request;
     request.data              = mCtx.data();
     DAData dataCopy           = mCtx.data();  // 值语义共享底层指针，取非 const 接口
     DATableDataSource* source = dataCopy.tableSource();
-    if (source) {
-        request.rowCount = source->tableRowCount();
-        request.lazy     = source->isLazyLoaded();
+    if (!source) {
+        return request;
     }
-    // 整表列清单（列号顺序；重名列记录 occurrence）
-    if (source) {
-        const int columnCount = static_cast< int >(source->tableColumnCount());
+    request.rowCount = source->tableRowCount();
+    request.lazy     = source->isLazyLoaded();
+    // 列名表与重名 occurrence：一次取齐 + 一遍扫描（列号越界的请求不构造）
+    const QList< QString > names = source->tableColumnNames();
+    const int columnCount        = static_cast< int >(names.size());
+    QVector< int > occurrences;  // 列号 -> 该列是第几个同名列（0 起）
+    occurrences.resize(columnCount);
+    {
+        QHash< QString, int > seen;
         for (int col = 0; col < columnCount; ++col) {
-            int occurrence     = 0;
-            const QString name = source->tableColumnName(static_cast< std::size_t >(col));
-            for (int c = 0; c < col; ++c) {
-                if (source->tableColumnName(static_cast< std::size_t >(c)) == name) {
-                    ++occurrence;
-                }
-            }
-            request.allColumns.append(DA::DATableChartPlanner::makeColumn(mCtx.data(), col, occurrence, 0));
+            const int occ         = seen.value(names.at(col), 0);
+            occurrences[ col ]     = occ;
+            seen[ names.at(col) ] = occ + 1;
         }
     }
-    for (int col : dataColumns) {
-        int occurrence = 0;
-        if (source && col >= 0 && static_cast< std::size_t >(col) < source->tableColumnCount()) {
-            const QString name = source->tableColumnName(static_cast< std::size_t >(col));
-            for (int c = 0; c < col; ++c) {
-                if (source->tableColumnName(static_cast< std::size_t >(c)) == name) {
-                    ++occurrence;
-                }
-            }
+    // 建一列（不碰 request）：sampleRowLimit=0 只看静态类型，>0 取样本判定
+    constexpr int kSampleRowLimit = 50;  // 与 DATableChartPlanner::makeColumn 的默认样本量一致
+    auto buildColumn = [ & ](int dataCol, int sampleRowLimit) -> DA::DATableChartColumn {
+        DA::DATableChartColumn column;
+        column.dataIndex  = dataCol;
+        column.name       = names.at(dataCol);
+        column.occurrence = occurrences.at(dataCol);
+        column.role       = DA::DATableChartPlanner::detectRole(mCtx.data(), dataCol, sampleRowLimit);
+        return column;
+    };
+    // 选中列：带样本判定（更准）
+    for (int dataCol : dataColumns) {
+        if (dataCol < 0 || dataCol >= columnCount) {
+            continue;
         }
-        request.columns.append(DA::DATableChartPlanner::makeColumn(mCtx.data(), col, occurrence));
+        request.columns.append(buildColumn(dataCol, kSampleRowLimit));
     }
-    // 选中列的角色是带样本判定的（更准），覆盖到整表清单里同名列，避免设置区
-    // 因静态类型不可判定而把实际可画的列显示为不可用
-    for (const DA::DATableChartColumn& selected : std::as_const(request.columns)) {
-        for (DA::DATableChartColumn& column : request.allColumns) {
-            if (column.dataIndex == selected.dataIndex) {
-                column.name       = selected.name;
-                column.role       = selected.role;
-                column.occurrence = selected.occurrence;
-                break;
+    // 整表列清单：只按静态类型判定，供设置区列下拉换整表任意列
+    if (includeAllColumns) {
+        request.allColumns.reserve(columnCount);
+        for (int col = 0; col < columnCount; ++col) {
+            request.allColumns.append(buildColumn(col, 0));
+        }
+        // 选中列的角色覆盖整表清单里同名列，避免设置区因静态类型不可判定而误置灰
+        for (const DA::DATableChartColumn& selected : std::as_const(request.columns)) {
+            for (DA::DATableChartColumn& listed : request.allColumns) {
+                if (listed.dataIndex == selected.dataIndex) {
+                    listed.role = selected.role;
+                    break;
+                }
             }
         }
     }
@@ -110,15 +129,17 @@ DA::DATableChartRequest DATableQuickPlotController::buildRequestFromDataColumns(
 
 /**
  * @brief 按右键列构造请求：该列在多选内时用整个选区，否则只用该列
+ *
+ * 右键子菜单只要图型规划结果（plan 只读 request.columns），不构造整表列清单。
  */
 DA::DATableChartRequest DATableQuickPlotController::buildQuickPlotRequestForColumn(int logicalIndex) const
 {
     const DAData d              = mCtx.data();
     const QList< int > selected = mSel.selectedDataColumnsInViewOrder(d.isDataFrame());
     if (selected.contains(logicalIndex)) {
-        return buildRequestFromDataColumns(selected);
+        return buildRequestFromDataColumns(selected, false);
     }
-    return buildRequestFromDataColumns({ logicalIndex });
+    return buildRequestFromDataColumns({ logicalIndex }, false);
 }
 
 /**

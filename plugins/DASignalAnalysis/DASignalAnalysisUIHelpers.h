@@ -126,8 +126,10 @@ inline QIcon makeColormapPreviewIcon(const QString& preset)
 /**
  * @brief 从宿主 ribbon 面板中摘除某个动作对应的按钮（不删宿主面板）
  *
- * 插件往宿主主页「创建」panel 注入过「信号分析」大按钮；热卸载时只摘按钮、
- * 不删宿主 panel（面板归宿主所有）。写法与 plugins/DataAnalysis/DataAnalysisUI.cpp 一致。
+ * 通用写法：往宿主 panel 注入过按钮的插件在热卸载时只摘按钮、不删宿主 panel（面板归宿主所有）。
+ * 写法与 plugins/DataAnalysis/DataAnalysisUI.cpp 一致。
+ * @note 本插件自身的入口在开始标签「工具箱」gallery 里，摘除走
+ *       DARibbonAreaInterface::removeToolboxAction，不走本函数。
  * @param panel 宿主面板，可为 nullptr
  * @param act 待摘除的动作，可为 nullptr
  */
