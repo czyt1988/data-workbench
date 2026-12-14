@@ -7,9 +7,9 @@
 #include <QSet>
 #include "ui_DASettingPageGeneral.h"
 #include "AppMainWindow.h"
-#include "SARibbonBar.h"
-#include "SARibbonGlobal.h"
-#include "SARibbonMainWindow.h"
+#include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonWidgets/SARibbonGlobal.h>
+#include <SARibbonWidgets/SARibbonMainWindow.h>
 #include "DAAppConfig.h"
 #include "DATranslatorManeger.h"
 #include "DALogCategory.h"
@@ -91,16 +91,29 @@ void DASettingPageGeneral::fillRibbonThemeCombo()
 {
     ui->comboBoxRibbonTheme->blockSignals(true);
     ui->comboBoxRibbonTheme->clear();
-    ui->comboBoxRibbonTheme->addItem(tr("Windows 7"), static_cast< int >(SARibbonTheme::RibbonThemeWindows7));  // cn:Windows 7
-    ui->comboBoxRibbonTheme->addItem(tr("Office 2013"), static_cast< int >(SARibbonTheme::RibbonThemeOffice2013));  // cn:Office 2013
-    ui->comboBoxRibbonTheme->addItem(tr("Office 2016 Blue"), static_cast< int >(SARibbonTheme::RibbonThemeOffice2016Blue));  // cn:Office 2016 蓝色
-    ui->comboBoxRibbonTheme->addItem(tr("Office 2016 Green"), static_cast< int >(SARibbonTheme::RibbonThemeOffice2016Green));  // cn:Office 2016 绿色
-    ui->comboBoxRibbonTheme->addItem(tr("Office 2016 Dark"), static_cast< int >(SARibbonTheme::RibbonThemeOffice2016Dark));  // cn:Office 2016 深色
-    ui->comboBoxRibbonTheme->addItem(tr("Office 2021 Blue"), static_cast< int >(SARibbonTheme::RibbonThemeOffice2021Blue));  // cn:Office 2021 蓝色
-    ui->comboBoxRibbonTheme->addItem(tr("Office 2021 Green"), static_cast< int >(SARibbonTheme::RibbonThemeOffice2021Green));  // cn:Office 2021 绿色
-    ui->comboBoxRibbonTheme->addItem(tr("Office 2021 Dark"), static_cast< int >(SARibbonTheme::RibbonThemeOffice2021Dark));  // cn:Office 2021 深色
-    ui->comboBoxRibbonTheme->addItem(tr("Dark"), static_cast< int >(SARibbonTheme::RibbonThemeDark));  // cn:深色
-    ui->comboBoxRibbonTheme->addItem(tr("Dark 2"), static_cast< int >(SARibbonTheme::RibbonThemeDark2));  // cn:深色2
+    // SARibbon 3.0 主题体系重组：2.x 的 Office2021* / Dark / Dark2 枚举已删除（并入 Modern 系列），
+    // Windows7 / Office2013 改为 Aero / White 变体，Office 2016 三色保留。
+    // 这里保留原下拉的精选清单，只把条目换成 3.0 的等价主题；3.0 新增的 Engineering /
+    // High Contrast / Classic / Tonal 系列（共 23 套）可用 SARibbonThemeData::families()
+    // + themesOfFamily() 做按系列分组的呈现，后续再补。
+    ui->comboBoxRibbonTheme->addItem(tr("Windows 7 Aero"),
+                                     static_cast< int >(SARibbonTheme::RibbonThemeWindows7Aero));  // cn:Windows 7
+    ui->comboBoxRibbonTheme->addItem(tr("Office 2013 White"),
+                                     static_cast< int >(SARibbonTheme::RibbonThemeOffice2013White));  // cn:Office 2013
+    ui->comboBoxRibbonTheme->addItem(tr("Office 2016 Blue"),
+                                     static_cast< int >(SARibbonTheme::RibbonThemeOffice2016Blue));  // cn:Office 2016 蓝色
+    ui->comboBoxRibbonTheme->addItem(tr("Office 2016 Green"),
+                                     static_cast< int >(SARibbonTheme::RibbonThemeOffice2016Green));  // cn:Office 2016 绿色
+    ui->comboBoxRibbonTheme->addItem(tr("Office 2016 Dark"),
+                                     static_cast< int >(SARibbonTheme::RibbonThemeOffice2016Dark));  // cn:Office 2016 深色
+    ui->comboBoxRibbonTheme->addItem(tr("Modern Light"),
+                                     static_cast< int >(SARibbonTheme::RibbonThemeModernLight));  // cn:Modern 浅色
+    ui->comboBoxRibbonTheme->addItem(tr("Modern Green"),
+                                     static_cast< int >(SARibbonTheme::RibbonThemeModernGreen));  // cn:Modern 绿色
+    ui->comboBoxRibbonTheme->addItem(tr("Modern Dark"),
+                                     static_cast< int >(SARibbonTheme::RibbonThemeModernDark));  // cn:Modern 深色
+    ui->comboBoxRibbonTheme->addItem(tr("Modern Midnight"),
+                                     static_cast< int >(SARibbonTheme::RibbonThemeModernMidnight));  // cn:Modern 午夜
     ui->comboBoxRibbonTheme->blockSignals(false);
 }
 

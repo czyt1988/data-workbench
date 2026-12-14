@@ -3,7 +3,7 @@
 #include "DAUIInterface.h"
 #include "DADockingAreaInterface.h"
 #include "DADataManagerInterface.h"
-#include "SARibbonMainWindow.h"
+#include <SARibbonWidgets/SARibbonMainWindow.h>
 #include "DACommandInterface.h"
 /**
  * @brief 构造函数

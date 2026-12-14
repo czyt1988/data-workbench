@@ -6,7 +6,7 @@
 #include <QButtonGroup>
 #include <QFont>
 #include <QIcon>
-#include "SARibbonBar.h"
+#include <SARibbonWidgets/SARibbonBar.h>
 namespace Ui
 {
 class DASettingPageGeneral;

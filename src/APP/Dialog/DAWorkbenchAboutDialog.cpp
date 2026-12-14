@@ -4,7 +4,7 @@
 #include <QPalette>
 #include <QStringList>
 #include <QVector>
-#include "SARibbonGlobal.h"
+#include <SARibbonWidgets/SARibbonGlobal.h>
 #include "spdlog/version.h"
 #include "qwt_global.h"
 #include "DAGlobals.h"

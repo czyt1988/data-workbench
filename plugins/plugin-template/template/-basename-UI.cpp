@@ -3,11 +3,11 @@
 #include <QMainWindow>
 #include <QDebug>
 // SARibbon
-#include "SARibbonBar.h"
-#include "SARibbonCategory.h"
-#include "SARibbonPanel.h"
-#include "SARibbonQuickAccessBar.h"
-#include "SARibbonMainWindow.h"
+#include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonWidgets/SARibbonCategory.h>
+#include <SARibbonWidgets/SARibbonPanel.h>
+#include <SARibbonWidgets/SARibbonQuickAccessBar.h>
+#include <SARibbonWidgets/SARibbonMainWindow.h>
 // ADS
 #include "DockManager.h"
 #include "DockWidget.h"

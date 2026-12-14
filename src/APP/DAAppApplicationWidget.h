@@ -1,7 +1,7 @@
 #ifndef DAAPPAPPLICATIONWIDGET_H
 #define DAAPPAPPLICATIONWIDGET_H
 #include "DAGlobals.h"
-#include "SARibbonApplicationWidget.h"
+#include <SARibbonWidgets/SARibbonApplicationWidget.h>
 class QShowEvent;
 class SARibbonMainWindow;
 namespace DA

@@ -3,7 +3,7 @@
 #include "DAAppCore.h"
 #include "DAAppProject.h"
 #include "Common/DARecentFilesManager.h"
-#include "SARibbonMainWindow.h"
+#include <SARibbonWidgets/SARibbonMainWindow.h>
 #include <QAction>
 #include <QDateTime>
 #include <QFileInfo>

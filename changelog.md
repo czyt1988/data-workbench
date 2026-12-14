@@ -9,6 +9,7 @@
 
 ### 界面与提示
 
+- 丝带底层升级到 SARibbon 3.0 的主题体系，设置页的主题下拉更新为 Windows 7 Aero、Office 2013 White、Office 2016 蓝/绿/深色、Modern Light、Modern Green、Modern Dark、Modern Midnight。主题编号随新体系重排，升级后已保存的主题可能与原来不同，重新选择一次即可。
 - 富 Tooltip（图文 + 动画）扩面：新增覆盖
   「数据」页导出单个 / 导出多个数据、
   「绘图」页全部 13 个添加绘图与 9 个统计绘图（说明每种统计图的作用与看图方法，配示意图）、

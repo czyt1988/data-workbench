@@ -421,9 +421,9 @@ void MyUI::initialize(DA::DACoreInterface* core)
 ### B2. 添加 Ribbon 工具栏
 
 ```cpp
-#include "SARibbonBar.h"
-#include "SARibbonCategory.h"
-#include "SARibbonPanel.h"
+#include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonWidgets/SARibbonCategory.h>
+#include <SARibbonWidgets/SARibbonPanel.h>
 
 void MyUI::initialize(DA::DACoreInterface* core)
 {

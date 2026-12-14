@@ -16,11 +16,11 @@
 #include <utility>
 #include <QMessageBox>
 // SARibbon
-#include "SARibbonBar.h"
-#include "SARibbonCategory.h"
-#include "SARibbonPanel.h"
-#include "SARibbonGallery.h"
-#include "SARibbonGalleryGroup.h"
+#include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonWidgets/SARibbonCategory.h>
+#include <SARibbonWidgets/SARibbonPanel.h>
+#include <SARibbonWidgets/SARibbonGallery.h>
+#include <SARibbonWidgets/SARibbonGalleryGroup.h>
 // Agent 提示词库
 #include "DAAgentInterface.h"
 #include "DACoreInterface.h"

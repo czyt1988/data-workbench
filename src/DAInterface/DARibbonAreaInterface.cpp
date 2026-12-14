@@ -2,13 +2,13 @@
 #include <QAction>
 #include <QDebug>
 #include "DAUiObjectNames.h"
-#include "SARibbonMainWindow.h"
-#include "SARibbonCategory.h"
-#include "SARibbonBar.h"
-#include "SARibbonPanel.h"
-#include "SARibbonContextCategory.h"
-#include "SARibbonGallery.h"
-#include "SARibbonGalleryGroup.h"
+#include <SARibbonWidgets/SARibbonMainWindow.h>
+#include <SARibbonWidgets/SARibbonCategory.h>
+#include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonWidgets/SARibbonPanel.h>
+#include <SARibbonWidgets/SARibbonContextCategory.h>
+#include <SARibbonWidgets/SARibbonGallery.h>
+#include <SARibbonWidgets/SARibbonGalleryGroup.h>
 namespace DA
 {
 namespace

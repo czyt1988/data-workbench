@@ -29,8 +29,8 @@ class SARibbonBar;
 class SARibbonCategory;
 class SARibbonPanel;
 class SARibbonContextCategory;
-class SARibbonLineWidgetContainer;
-class SARibbonButtonGroupWidget;
+class SARibbonButtonRow;
+class SARibbonApplicationButton;
 class SARibbonGallery;
 class SARibbonGalleryGroup;
 class SARibbonColorToolButton;
@@ -45,6 +45,7 @@ class DAAppApplicationWidget;
 class DAPyDType;
 class DAPyDTypeComboBox;
 class DATableDisplayFormatComboBox;
+class DAAppRibbonLabeledWidget;
 // 窗口
 class DAFontEditPannelWidget;
 class DATextAlignmentEditWidget;
@@ -341,11 +342,11 @@ private:
     SARibbonPanel* mPannelDataframeOperateAxes { nullptr };               ///< 行与列（插入/删除行与列、列名管理、列转索引）
     SARibbonPanel* mPannelDataframeOperateColumn { nullptr };             ///< 列级操作（五件套，与表头右键共用）
     SARibbonPanel* mPannelDataframeOperateDType { nullptr };              ///< 类型与格式（列类型 + 显示格式）
-    SARibbonLineWidgetContainer* mComboxColumnTypesContainer { nullptr };  ///< 列类型选择器的container
+    DAAppRibbonLabeledWidget* mComboxColumnTypesContainer { nullptr };  ///< 列类型选择器的container
     DAPyDTypeComboBox* mComboxColumnTypes { nullptr };                     ///< 列类型选择器（Controller 连接其信号）
-    SARibbonButtonGroupWidget* mCastActionsButtonGroup { nullptr };        ///< 管理强制转换的action的工具栏
+    SARibbonButtonRow* mCastActionsButtonGroup { nullptr };        ///< 管理强制转换的action的工具栏
     // 显示格式（已并入「类型与格式」面板，不再单独建面板）
-    SARibbonLineWidgetContainer* mComboxDisplayFormatContainer { nullptr };  ///< 显示格式选择器container
+    DAAppRibbonLabeledWidget* mComboxDisplayFormatContainer { nullptr };  ///< 显示格式选择器container
     DATableDisplayFormatComboBox* mComboxDisplayFormat { nullptr };          ///< 列显示格式选择器（Controller 连接其信号）
     // 编辑 panel（002 T1.4：查找/替换；005 填充也进此面板；清空单元格也在此）
     SARibbonPanel* mPannelDataframeOperateEdit { nullptr };  ///< 编辑面板
@@ -397,8 +398,8 @@ private:
     SARibbonCategory* mCategoryChartStyle { nullptr };                       ///< Chart样式标签
     SARibbonPanel* mPannelFigureSettingForContext { nullptr };               ///< 绘图的设置（位于Chart Edit标签）
     SARibbonPanel* mPannelChartSetting { nullptr };                          ///< 图表的设置
-    SARibbonButtonGroupWidget* mChartGridDirActionsButtonGroup { nullptr };  ///< grid的方向
-    SARibbonButtonGroupWidget* mChartGridMinActionsButtonGroup { nullptr };  ///< grid的min设置
+    SARibbonButtonRow* mChartGridDirActionsButtonGroup { nullptr };  ///< grid的方向
+    SARibbonButtonRow* mChartGridMinActionsButtonGroup { nullptr };  ///< grid的min设置
     SARibbonPanel* mPanelFigureTheme { nullptr };                            ///< 绘图样式
     SARibbonGallery* mFigureThemeGallery { nullptr };                        ///< 绘图样式画廊
     SARibbonCategory* mCategoryChartEdit { nullptr };                        ///< Chart编辑标签
@@ -432,6 +433,7 @@ private:
     // 其他：下拉菜单与应用面板
     //----------------------------------------------------
     Menus mMenus;                                            ///< 下拉菜单集合（由 buildMenu 创建）
+    SARibbonApplicationButton* mApplicationButton { nullptr };  ///< 应用按钮（3.0 起由应用自行创建）
     DAAppApplicationWidget* mApplicationWidget { nullptr };  ///< 应用按钮弹出的 Backstage 面板
 };
 }  // namespace DA

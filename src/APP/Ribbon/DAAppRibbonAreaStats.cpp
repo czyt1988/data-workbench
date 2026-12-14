@@ -16,11 +16,11 @@
 #include <QToolButton>
 #include <utility>
 // SARibbon
-#include "SARibbonBar.h"
-#include "SARibbonCategory.h"
-#include "SARibbonPanel.h"
-#include "SARibbonContextCategory.h"
-#include "SARibbonTabBar.h"
+#include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonWidgets/SARibbonCategory.h>
+#include <SARibbonWidgets/SARibbonPanel.h>
+#include <SARibbonWidgets/SARibbonContextCategory.h>
+#include <SARibbonWidgets/SARibbonTabBar.h>
 // 统计窗口（动作由窗口持有，Ribbon 只负责布局）
 #include "Chart/DADataStatsWidget.h"
 

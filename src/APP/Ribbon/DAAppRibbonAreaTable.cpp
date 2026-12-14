@@ -19,14 +19,14 @@
 #include <QToolButton>
 #include <QMenu>
 // SARibbon
-#include "SARibbonBar.h"
-#include "SARibbonCategory.h"
-#include "SARibbonPanel.h"
-#include "SARibbonContextCategory.h"
-#include "SARibbonLineWidgetContainer.h"
-#include "SARibbonButtonGroupWidget.h"
-#include "SARibbonColorToolButton.h"
+#include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonWidgets/SARibbonCategory.h>
+#include <SARibbonWidgets/SARibbonPanel.h>
+#include <SARibbonWidgets/SARibbonContextCategory.h>
+#include <SARibbonWidgets/SARibbonButtonRow.h>
+#include <SARibbonWidgets/SARibbonColorToolButton.h>
 // Widget
+#include "DAAppRibbonLabeledWidget.h"
 #include "DAPyDTypeComboBox.h"
 #include "Table/Views/DATableDisplayFormatComboBox.h"
 #include "DAFontEditPannelWidget.h"
@@ -95,21 +95,22 @@ void DAAppRibbonArea::buildContextCategoryTableOperate(SARibbonContextCategory* 
     // 两者都是「列的属性」，合并在一个面板里，避免两个各只有一两个控件的窄面板占位。
     mPannelDataframeOperateDType = mCategoryDataframeTableOperate->addPanel(tr("Type & Format"));  // cn:类型与格式
     mPannelDataframeOperateDType->setObjectName(QString::fromUtf8(UiNames::Ribbon::DataFrameOperateDTypePanel));
-    mComboxColumnTypesContainer = new SARibbonLineWidgetContainer(mPannelDataframeOperateDType);
+    mComboxColumnTypesContainer = new DAAppRibbonLabeledWidget(mPannelDataframeOperateDType);
     mComboxColumnTypes          = new DAPyDTypeComboBox(mComboxColumnTypesContainer);
     mComboxColumnTypes->setMinimumWidth(
         Qt5Qt6Compat_fontMetrics_width(mApp->fontMetrics(), "timedelta64(scoll)"));  // 设置最小宽度
     mComboxColumnTypesContainer->setPrefix(tr("Type"));  // cn:类型
     mComboxColumnTypesContainer->setWidget(mComboxColumnTypes);
     mPannelDataframeOperateDType->addWidget(mComboxColumnTypesContainer, SARibbonPanelItem::Medium);
-    mCastActionsButtonGroup = new SARibbonButtonGroupWidget();
+    // SARibbon 3.0：SARibbonButtonGroupWidget 改名为 SARibbonButtonRow，作为面板控件用法不变
+    mCastActionsButtonGroup = new SARibbonButtonRow();
     mCastActionsButtonGroup->addAction(mActions->actionCastToNum);
     mCastActionsButtonGroup->addAction(mActions->actionCastToString);
     mCastActionsButtonGroup->addSeparator();
     mCastActionsButtonGroup->addAction(mActions->actionCastToDatetime);
     mPannelDataframeOperateDType->addWidget(mCastActionsButtonGroup, SARibbonPanelItem::Medium);
     // 显示格式：显示格式下拉框、设置单元格格式（原独立的 Format 面板已并入本面板）
-    mComboxDisplayFormatContainer = new SARibbonLineWidgetContainer(mPannelDataframeOperateDType);
+    mComboxDisplayFormatContainer = new DAAppRibbonLabeledWidget(mPannelDataframeOperateDType);
     mComboxDisplayFormat          = new DATableDisplayFormatComboBox(mComboxDisplayFormatContainer);
     mComboxDisplayFormatContainer->setPrefix(tr("Format"));  // cn:格式
     mComboxDisplayFormatContainer->setWidget(mComboxDisplayFormat);

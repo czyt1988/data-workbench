@@ -17,11 +17,11 @@
 #include <QToolButton>
 
 // 3rdparty (SARibbon / ADS / qwt)
-#include "SARibbonBar.h"
-#include "SARibbonCategory.h"
-#include "SARibbonContextCategory.h"
-#include "SARibbonPanel.h"
-#include "SARibbonParamGrid.h"
+#include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonWidgets/SARibbonCategory.h>
+#include <SARibbonWidgets/SARibbonContextCategory.h>
+#include <SARibbonWidgets/SARibbonPanel.h>
+#include <SARibbonWidgets/SARibbonParamGrid.h>
 #include "DockWidget.h"
 #include "DockAreaWidget.h"
 #include "qwt_colormap_preset.h"

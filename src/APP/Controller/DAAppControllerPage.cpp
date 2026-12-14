@@ -29,8 +29,8 @@
 #include <QwtPlotTextLabel>
 #include <QwtText>
 // SARibbon
-#include "SARibbonGlobal.h"
-#include "SARibbonMainWindow.h"
+#include <SARibbonWidgets/SARibbonGlobal.h>
+#include <SARibbonWidgets/SARibbonMainWindow.h>
 
 // API
 #include "AppMainWindow.h"
@@ -77,7 +77,7 @@
 #include "Dialog/DAWorkbenchAboutDialog.h"
 // DAWidgets
 #include "DAFontEditPannelWidget.h"
-#include "SARibbonColorToolButton.h"
+#include <SARibbonWidgets/SARibbonColorToolButton.h>
 #include "DAShapeEditPannelWidget.h"
 // Table style
 #include "Table/Metadata/DATableCellStyle.h"

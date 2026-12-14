@@ -68,7 +68,9 @@ endfunction()
 # 新增第三方库时，在此列表追加基名即可。
 function(dafun_3rdparty_dll_basenames _outvar)
     set(_basenames
-        SARibbonBar
+        SARibbonCore      # 3.0 模块一
+        SARibbonWidgets   # 3.0 模块二
+        SARibbonBar       # 2.x 单库名，保留兼容旧安装目录
         DAWidgets
         DALiteCtk
         qwtcore
@@ -87,7 +89,7 @@ endfunction()
 
 # 将第三方库 DLL 部署到构建输出目录，确保开发调试时能正确加载。
 #
-# 第三方库（DAWidgets/SARibbonBar/qwt/ads/DALiteCtk/quazip/zlib/python 等）通过
+# 第三方库（DAWidgets/SARibbonCore/SARibbonWidgets/qwt/ads/DALiteCtk/quazip/zlib/python 等）通过
 # src/3rdparty/CMakeLists.txt 编译安装到 ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/。
 # 本函数在指定 target 的 POST_BUILD 阶段，按白名单把该目录下的第三方 *.dll 复制到 target
 # 的输出目录，避免开发时手动复制。
@@ -193,7 +195,7 @@ endfunction()
 # 安装阶段部署第三方库运行时 DLL，保证 `cmake --install` 产物本身就是可直接运行/打包的目录。
 #
 # 背景（评审 D4）：dafun_deploy_3rdparty_dlls() 只在 POST_BUILD 把第三方 DLL 复制到 build/bin；
-# `cmake --install` 不会安装它们，干净安装目录缺少 SARibbonBar/qwt/DAWidgets/ads/quazip/
+# `cmake --install` 不会安装它们，干净安装目录缺少 SARibbonCore/SARibbonWidgets/qwt/DAWidgets/ads/quazip/
 # zlib/spdlog 等运行期依赖，启动即 STATUS_DLL_NOT_FOUND（发布流水线此前靠「补齐运行时 DLL」
 # 步骤手工兜底）。把部署下沉到安装期后，安装目录自身完整，流水线兜底退化为幂等冗余。
 #
@@ -260,7 +262,8 @@ function(dafun_install_3rdparty_runtime)
         message(WARNING \"dafun_install_3rdparty_runtime: no 3rdparty DLL found in \${_src_bin}\")
     endif()
     # 关键第三方运行时校验：缺任何一个都意味着安装产物启动不了。
-    set(_required_3rdparty SARibbonBar DAWidgets qwtplot qtadvanceddocking-qt${QT_VERSION_MAJOR} quazip1-qt${QT_VERSION_MAJOR} spdlog)
+    # SARibbon 3.0 拆成 SARibbonCore + SARibbonWidgets 两个 DLL（2.x 是单个 SARibbonBar.dll）
+    set(_required_3rdparty SARibbonCore SARibbonWidgets DAWidgets qwtplot qtadvanceddocking-qt${QT_VERSION_MAJOR} quazip1-qt${QT_VERSION_MAJOR} spdlog)
     set(_missing_3rdparty)
     foreach(_req \${_required_3rdparty})
         if(NOT EXISTS \"\${_dst_bin}/\${_req}\${_postfix}.dll\")
@@ -356,7 +359,7 @@ function(dafun_install_deploy_qt_runtime _target_name)
 
     # 补充扫描脚本片段（安装期执行）：通配 exe 同目录的 DA*.dll（兜底捕获新模块将来引入的
     # Qt 依赖）和插件目录；插件目录同时通配 <CONFIG> 子目录（VS 多配置）与平级（单配置）两种
-    # 布局。插件目录中可能混入拷贝到那里的第三方 DLL（SARibbonBar/qwt 等），对 windeployqt
+    # 布局。插件目录中可能混入拷贝到那里的第三方 DLL（SARibbonCore/SARibbonWidgets/qwt 等），对 windeployqt
     # 的依赖并集无害；非 Qt 二进制（zlib/python 等）会被 windeployqt 跳过。
     # 用 list(FIND) 去重（不用 IN_LIST：安装脚本策略上下文为 CMP0057 OLD，IN_LIST 不可用）
     set(_glob_script "
@@ -392,10 +395,13 @@ function(dafun_install_deploy_qt_runtime _target_name)
     set(_mediaservice_guard "")
     list(FIND _arg_REQUIRED_QT_MODULES "Multimedia" _multimedia_idx)
     if(NOT _multimedia_idx EQUAL -1)
+        # 播放后端目录名随 Qt 大版本变化：Qt5 是 bin/mediaservice/，Qt6 改名 bin/multimedia/
+        # （ffmpegmediaplugin / windowsmediaplugin）。只认旧名会让 Qt6 的安装直接判失败。
         string(APPEND _mediaservice_guard "
     file(GLOB _mediaservice_dlls \"\${CMAKE_INSTALL_PREFIX}/bin/mediaservice/*.dll\")
-    if(NOT _mediaservice_dlls)
-        list(APPEND _qt_missing \"mediaservice/<backend>.dll（Qt Multimedia 播放依赖的后端目录为空或不存在）\")
+    file(GLOB _multimedia_dlls \"\${CMAKE_INSTALL_PREFIX}/bin/multimedia/*.dll\")
+    if(NOT _mediaservice_dlls AND NOT _multimedia_dlls)
+        list(APPEND _qt_missing \"mediaservice|multimedia/<backend>.dll（Qt Multimedia 播放依赖的后端目录为空或不存在；Qt5 为 bin/mediaservice，Qt6 为 bin/multimedia）\")
     endif()")
     endif()
 

@@ -225,8 +225,8 @@ function(da_install_config_files)
 **关键内容**：
 
 ```cmake
-# 第三方库路径设置
-set(SARibbonBar_DIR ${DA_INSTALL_LIB_CMAKE_PATH}/SARibbonBar)
+# 第三方库路径设置（SARibbon 3.0 的包名是 SARibbon，2.x 过渡期还提供 SARibbonBar 薄壳）
+set(SARibbon_DIR ${DA_INSTALL_LIB_CMAKE_PATH}/SARibbon)
 set(qwt_DIR ${DA_INSTALL_LIB_CMAKE_PATH}/qwt)
 # ...
 ```
@@ -392,7 +392,7 @@ bin_Release_qt5.15_MSVC_x64/
 ├── lib/
 │   ├── cmake/             # CMake 配置
 │   │   ├── DAWorkbench/
-│   │   ├── SARibbonBar/
+│   │   ├── SARibbon/       # 3.0 组件化包（另有 SARibbonBar/ 兼容薄壳）
 │   │   ├── qwt/
 │   │   └── ...
 │   ├── *.lib              # 静态库

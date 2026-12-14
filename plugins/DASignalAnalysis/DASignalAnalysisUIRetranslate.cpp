@@ -10,10 +10,10 @@
 #include <QSlider>
 
 // 3rdparty (SARibbon / ADS / qwt)
-#include "SARibbonCategory.h"
-#include "SARibbonContextCategory.h"
-#include "SARibbonPanel.h"
-#include "SARibbonParamGrid.h"
+#include <SARibbonWidgets/SARibbonCategory.h>
+#include <SARibbonWidgets/SARibbonContextCategory.h>
+#include <SARibbonWidgets/SARibbonPanel.h>
+#include <SARibbonWidgets/SARibbonParamGrid.h>
 #include "DockWidget.h"
 
 // DASignalAnalysis

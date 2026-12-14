@@ -10,7 +10,7 @@
 #include "Table/Views/DADataTableView.h"
 #include "DAPyScripts.h"
 #include "DACoreInterface.h"
-#include "SARibbonMainWindow.h"
+#include <SARibbonWidgets/SARibbonMainWindow.h>
 #include "Table/Models/DADataTableModel.h"
 // Commands
 #include "Commands.h"

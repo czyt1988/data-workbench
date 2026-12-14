@@ -1,8 +1,8 @@
-﻿#include "DAUIInterface.h"
+#include "DAUIInterface.h"
 #include "DAUIExtendInterface.h"
 #include "DAActionsInterface.h"
 #include <QEvent>
-#include "SARibbonMainWindow.h"
+#include <SARibbonWidgets/SARibbonMainWindow.h>
 #include <QApplication>
 #include <QFileDialog>
 namespace DA

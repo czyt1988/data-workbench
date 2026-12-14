@@ -22,11 +22,11 @@
 #include <QSignalBlocker>
 #include <QToolButton>
 // SARibbon
-#include "SARibbonBar.h"
-#include "SARibbonCategory.h"
-#include "SARibbonPanel.h"
-#include "SARibbonContextCategory.h"
-#include "SARibbonMenu.h"
+#include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonWidgets/SARibbonCategory.h>
+#include <SARibbonWidgets/SARibbonPanel.h>
+#include <SARibbonWidgets/SARibbonContextCategory.h>
+#include <SARibbonWidgets/SARibbonMenu.h>
 // Widget
 #include "DAFontEditPannelWidget.h"
 #include "DAShapeEditPannelWidget.h"

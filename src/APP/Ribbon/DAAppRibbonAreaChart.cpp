@@ -20,13 +20,13 @@
 #include <QSize>
 #include <QToolButton>
 // SARibbon
-#include "SARibbonBar.h"
-#include "SARibbonCategory.h"
-#include "SARibbonPanel.h"
-#include "SARibbonContextCategory.h"
-#include "SARibbonButtonGroupWidget.h"
-#include "SARibbonGallery.h"
-#include "SARibbonGalleryGroup.h"
+#include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonWidgets/SARibbonCategory.h>
+#include <SARibbonWidgets/SARibbonPanel.h>
+#include <SARibbonWidgets/SARibbonContextCategory.h>
+#include <SARibbonWidgets/SARibbonButtonRow.h>
+#include <SARibbonWidgets/SARibbonGallery.h>
+#include <SARibbonWidgets/SARibbonGalleryGroup.h>
 // Widget
 #include "DAFigureWidget.h"
 #include "DAChartWidget.h"
@@ -72,11 +72,12 @@ void DAAppRibbonArea::buildContextCategoryChartStyle(SARibbonContextCategory* co
     mPannelChartSetting->addSeparator();
     // 网格
     mPannelChartSetting->addLargeAction(mActions->actionChartEnableGrid);
-    mChartGridDirActionsButtonGroup = new SARibbonButtonGroupWidget(mPannelChartSetting);
+    // SARibbon 3.0：SARibbonButtonGroupWidget 改名为 SARibbonButtonRow（面板内按钮排用法不变）
+    mChartGridDirActionsButtonGroup = new SARibbonButtonRow(mPannelChartSetting);
     mChartGridDirActionsButtonGroup->addAction(mActions->actionChartEnableGridX);
     mChartGridDirActionsButtonGroup->addAction(mActions->actionChartEnableGridY);
     mPannelChartSetting->addSmallWidget(mChartGridDirActionsButtonGroup);
-    mChartGridMinActionsButtonGroup = new SARibbonButtonGroupWidget(mPannelChartSetting);
+    mChartGridMinActionsButtonGroup = new SARibbonButtonRow(mPannelChartSetting);
     mChartGridMinActionsButtonGroup->addAction(mActions->actionChartEnableGridXMin);
     mChartGridMinActionsButtonGroup->addAction(mActions->actionChartEnableGridYMin);
     mPannelChartSetting->addSmallWidget(mChartGridMinActionsButtonGroup);

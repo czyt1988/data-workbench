@@ -11,11 +11,11 @@
 #include <QToolBar>
 
 // 3rdparty (SARibbon / ADS / qwt)
-#include "SARibbonBar.h"
-#include "SARibbonCategory.h"
-#include "SARibbonPanel.h"
-#include "SARibbonParamGrid.h"
-#include "SARibbonTabBar.h"
+#include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonWidgets/SARibbonCategory.h>
+#include <SARibbonWidgets/SARibbonPanel.h>
+#include <SARibbonWidgets/SARibbonParamGrid.h>
+#include <SARibbonWidgets/SARibbonTabBar.h>
 #include "DockManager.h"
 #include "DockWidget.h"
 

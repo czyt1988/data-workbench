@@ -5,7 +5,7 @@
 #include "DADataManagerInterface.h"
 #include "DARibbonAreaInterface.h"
 #include "DAStatusBarInterface.h"
-#include "SARibbonMainWindow.h"
+#include <SARibbonWidgets/SARibbonMainWindow.h>
 #include "DACommandInterface.h"
 namespace DA
 {

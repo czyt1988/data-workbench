@@ -24,19 +24,19 @@
 #include <QMenu>
 #include <QToolButton>
 // SARibbon
-#include "SARibbonMainWindow.h"
-#include "SARibbonBar.h"
-#include "SARibbonCategory.h"
-#include "SARibbonPanel.h"
-#include "SARibbonGallery.h"
-#include "SARibbonGalleryGroup.h"
-#include "SARibbonLineWidgetContainer.h"
-#include "SARibbonApplicationButton.h"
-#include "SARibbonQuickAccessBar.h"
-#include "SARibbonMenu.h"
-#include "SARibbonColorToolButton.h"
+#include <SARibbonWidgets/SARibbonMainWindow.h>
+#include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonWidgets/SARibbonCategory.h>
+#include <SARibbonWidgets/SARibbonPanel.h>
+#include <SARibbonWidgets/SARibbonGallery.h>
+#include <SARibbonWidgets/SARibbonGalleryGroup.h>
+#include <SARibbonWidgets/SARibbonApplicationButton.h>
+#include <SARibbonWidgets/SARibbonQuickAccessBar.h>
+#include <SARibbonWidgets/SARibbonMenu.h>
+#include <SARibbonWidgets/SARibbonColorToolButton.h>
 // ui
 #include "DAAppApplicationWidget.h"
+#include "DAAppRibbonLabeledWidget.h"
 // api
 #include "DAAppUI.h"
 #include "DAAppCommand.h"
@@ -170,7 +170,10 @@ void DAAppRibbonArea::retranslateUi()
  */
 void DAAppRibbonArea::resetText()
 {
-    ribbonBar()->applicationButton()->setText(tr("File"));  // cn:文件
+    // SARibbon 3.0 起应用按钮不再由 SARibbonBar 默认创建，文字设置改为经本类持有的指针下发
+    if (mApplicationButton) {
+        mApplicationButton->setText(tr("File"));  // cn:文件
+    }
 
     mCategoryStart->setCategoryName(tr("Start"));         // cn:开始
     mPannelStartFile->setPanelName(tr("File"));           // cn:文件
@@ -267,6 +270,12 @@ void DAAppRibbonArea::buildRibbon()
 {
     // 顶层父容器只取一次，之后全部通过参数注入给各页面构建函数
     SARibbonBar* ribbon = ribbonBar();
+
+    // SARibbon 3.0 起应用按钮改为按需创建（2.x 由 SARibbonBar 默认创建）：
+    // Backstage 面板的点击绑定依赖它存在，必须在 buildApplicationWidget() 之前挂上
+    mApplicationButton = new SARibbonApplicationButton(ribbon);
+    mApplicationButton->setObjectName(QStringLiteral("da-ribbon-application-button"));
+    ribbon->setApplicationButton(mApplicationButton);
 
     ribbon->showMinimumModeButton();
     // 固定标签页
@@ -639,5 +648,7 @@ void DAAppRibbonArea::buildApplicationWidget()
  */
 void DAAppRibbonArea::buildRightButtonBar(SARibbonBar* ribbon)
 {
-    ribbon->activeRightButtonGroup();
+    // 3.0 删除 activeRightButtonGroup()/rightButtonGroup()，右上角按钮区统一由
+    // accessoryBar() 提供（首次调用时创建）
+    ribbon->accessoryBar();
 }

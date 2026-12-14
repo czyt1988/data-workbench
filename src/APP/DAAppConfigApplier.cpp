@@ -3,7 +3,7 @@
 #include "DAAppCore.h"
 #include "DAAppUI.h"
 #include "AppMainWindow.h"
-#include "SARibbonBar.h"
+#include <SARibbonWidgets/SARibbonBar.h>
 #include "DAAppActions.h"
 #include "Common/DARecentFilesManager.h"
 #include "DAMessageLogQueue.h"

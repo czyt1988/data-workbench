@@ -12,7 +12,7 @@
 #include "DALog.h"
 #include "Common/Settings/DAPropertyFormDialog.h"
 // SARibbon
-#include "SARibbonPanel.h"
+#include <SARibbonWidgets/SARibbonPanel.h>
 // 以下两个头文件用于让编译器获知 DAPyWorkFlowOperateWidget/DAPyWorkFlowNodeListWidget
 // 继承自 QWidget，从而可隐式转换为 hideDockWidget(QWidget*) 的参数。
 #include "Workflow/DAPyWorkFlowOperateWidget.h"

@@ -14,7 +14,7 @@
 #include <QApplication>
 #include <QTimer>
 //
-#include "SARibbonBar.h"
+#include <SARibbonWidgets/SARibbonBar.h>
 // 插件相关
 #include "DAAppPluginManager.h"
 #include "DAAbstractPlugin.h"

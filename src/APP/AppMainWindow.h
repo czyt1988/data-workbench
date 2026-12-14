@@ -1,6 +1,6 @@
 #ifndef DAMETHODEDITORMAINWINDOW_H
 #define DAMETHODEDITORMAINWINDOW_H
-#include "SARibbonMainWindow.h"
+#include <SARibbonWidgets/SARibbonMainWindow.h>
 #include <QScopedPointer>
 
 QT_BEGIN_NAMESPACE

@@ -14,8 +14,8 @@
 #include <QString>
 #include <memory>
 
-#include "SARibbonPanel.h"
-#include "SARibbonPanelLayout.h"
+#include <SARibbonWidgets/SARibbonPanel.h>
+#include <SARibbonWidgets/SARibbonPanelLayout.h>
 #include "qwt_colormap_preset.h"
 
 namespace DA

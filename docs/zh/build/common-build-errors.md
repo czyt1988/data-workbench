@@ -187,7 +187,8 @@ MinGW 编译器线程数据空间不足，属于编译器自身问题。
 
 | DLL 名称 | 来源 | 说明 |
 |---------|------|------|
-| `SARibbonBar.dll` | SARibbonBar | Ribbon 界面库 |
+| `SARibbonCore.dll` | SARibbon | Ribbon 核心库（3.0 起独立模块） |
+| `SARibbonWidgets.dll` | SARibbon | Ribbon 控件库（3.0 起独立模块，依赖 SARibbonCore） |
 | `DAWidgets.dll` | DAWidgets | 通用 QWidget 补充库 |
 | `DALiteCtk.dll` | DALiteCtk 库 | CTK 扩展库 |
 | `qwtcore.dll` | Qwt | Qwt 核心库 |
@@ -206,7 +207,8 @@ MinGW 编译器线程数据空间不足，属于编译器自身问题。
 > 2. Qwt 已拆分为 `qwtcore.dll`/`qwtplot.dll`/`qwtplot3d.dll` 三个组件
 > 3. `spdlog`、`pybind11`、`ordered-map` 为静态库或头文件库，不产生 DLL，无需复制
 > 4. `zlib.dll` 是 QuaZip 的依赖，必须同时复制
-> 5. Debug 模式下 DLL 名称会添加 `d` 后缀，如 `SARibbonBard.dll`
+> 5. Debug 模式下 DLL 名称会添加 `d` 后缀，如 `SARibbonWidgetsd.dll`
+> 6. SARibbon 3.0 起拆成 `SARibbonCore.dll` + `SARibbonWidgets.dll` 两个 DLL（2.x 是单个 `SARibbonBar.dll`），两个都要复制
 
 > **💡 自动化方案**
 >

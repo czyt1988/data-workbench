@@ -41,7 +41,7 @@
 #include "DAPybind11InQt.h"
 #include "DAPyInterpreter.h"
 // SARibbon
-#include "SARibbonBar.h"
+#include <SARibbonWidgets/SARibbonBar.h>
 
 void setAppFont(const DA::DAAppConfig& cfg);
 QString appPreposeDump();
