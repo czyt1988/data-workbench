@@ -77,7 +77,7 @@ da_add_plugin(
                 DAFigure
                 DAInterface
                 DAPluginSupport
-    THIRDPARTY SARibbonBar ctk ads qwt python
+    THIRDPARTY SARibbon ctk ads qwt python
     INCLUDE_PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
 )
 

@@ -413,7 +413,7 @@ private:
 
 > **📝 Qt 版本兼容性**
 >
-> SARibbonBar 和 QtAdvancedDocking 在 Qt5 和 Qt6 中的 API 基本一致，但库文件名不同。
+> SARibbon（3.0 为 `SARibbonCore` + `SARibbonWidgets` 两个模块）和 QtAdvancedDocking 在 Qt5 和 Qt6 中的 API 基本一致，但库文件名不同。
 
 ## 参考资料
 

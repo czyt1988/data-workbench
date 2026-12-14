@@ -137,7 +137,7 @@ add_library(${DA_LIB_NAME} SHARED
 da_add_library(
     NAME DAInterface
     ...
-    THIRDPARTY SARibbonBar ads qwt ctk python pybind11   # cn:python 链接 ${Python3_LIBRARIES}，
+    THIRDPARTY SARibbon ads qwt ctk python pybind11   # cn:python 链接 ${Python3_LIBRARIES}，
                                                         #     pybind11 链接 pybind11::headers
 )
 ```

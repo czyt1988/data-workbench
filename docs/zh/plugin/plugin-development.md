@@ -161,7 +161,7 @@ da_add_plugin(
     QT_PRIVATE Core Gui Widgets Xml Svg PrintSupport
     LINK_PUBLIC DAUtils DAPyWorkFlow DAPyBindQt DAPyScripts
                 DAPyCommonWidgets DAInterface DAPluginSupport
-    THIRDPARTY SARibbonBar DALiteCtk ads qwt orderedmap
+    THIRDPARTY SARibbon DALiteCtk ads qwt orderedmap
 )
 ```
 

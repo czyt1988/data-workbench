@@ -124,7 +124,7 @@ da_add_library(
     # DAWidgets 提供基础 UI 控件（DAColorPickerButton/DAPenEditWidget/DAPropertyItemWidget 等），
     # DAGui 的头文件暴露 DAWidgets/ADS/qwt 的头（ui 提升与图表接口），需 PUBLIC
     THIRDPARTY_PUBLIC DAWidgets ads qwt quazip
-    THIRDPARTY python pybind11 SARibbonBar ctk
+    THIRDPARTY python pybind11 SARibbon ctk
     # Chart/Agent 目录内仍有同目录短名 include 与外部短名引用，保留这两个 include 路径；
     # 其余目录统一使用 "领域/子目录/头文件" 全路径（从 DAGui 根解析）
     PUBLIC_SUBDIRS Chart Agent

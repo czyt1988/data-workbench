@@ -78,7 +78,7 @@ da_add_plugin(
                 DAInterface
                 DAPluginSupport
                 DAAxOfficeWrapper
-    THIRDPARTY SARibbonBar ctk ads qwt orderedmap python
+    THIRDPARTY SARibbon ctk ads qwt orderedmap python
 )
 
 # DADataAnalysisCore — 纯 pandas 核心算法包（Gui 和 Nodes 共享依赖）

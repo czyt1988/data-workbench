@@ -60,6 +60,6 @@ da_add_library(
     QT_PRIVATE Core Gui Widgets Xml
     LINK_PUBLIC DAGui
     LINK_PRIVATE DAMessageHandler
-    THIRDPARTY SARibbonBar ads qwt ctk python pybind11
+    THIRDPARTY SARibbon ads qwt ctk python pybind11
     HEADERS ${DA_LIB_HEADER_FILES}
 )

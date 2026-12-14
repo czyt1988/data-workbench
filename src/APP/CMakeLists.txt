@@ -73,7 +73,7 @@ da_add_executable(
     # 慢日志核心（DASlowLog/DALogger）：DAApplication 与 main.cpp 直接使用，
     # 按方案要求显式私有链接，不依赖经 DAPluginSupport 等的传递链
     LINK_PRIVATE DAMessageHandler
-    THIRDPARTY ctk SARibbonBar ads qwt python pybind11
+    THIRDPARTY ctk SARibbon ads qwt python pybind11
     COMPILE_DEFINITIONS_PRIVATE QT_DEPRECATED_WARNINGS
     COMPILE_DEFINITIONS_PUBLIC
         DA_APP_ORGANIZATION="DA"

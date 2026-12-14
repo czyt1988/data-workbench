@@ -61,5 +61,5 @@ da_add_plugin(
                 DAGui
                 DAInterface
                 DAPluginSupport
-    THIRDPARTY SARibbonBar ctk ads qwt orderedmap python
+    THIRDPARTY SARibbon ctk ads qwt orderedmap python
 )

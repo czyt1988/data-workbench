@@ -68,9 +68,8 @@ endfunction()
 # 新增第三方库时，在此列表追加基名即可。
 function(dafun_3rdparty_dll_basenames _outvar)
     set(_basenames
-        SARibbonCore      # 3.0 模块一
-        SARibbonWidgets   # 3.0 模块二
-        SARibbonBar       # 2.x 单库名，保留兼容旧安装目录
+        SARibbonCore
+        SARibbonWidgets
         DAWidgets
         DALiteCtk
         qwtcore
@@ -262,7 +261,7 @@ function(dafun_install_3rdparty_runtime)
         message(WARNING \"dafun_install_3rdparty_runtime: no 3rdparty DLL found in \${_src_bin}\")
     endif()
     # 关键第三方运行时校验：缺任何一个都意味着安装产物启动不了。
-    # SARibbon 3.0 拆成 SARibbonCore + SARibbonWidgets 两个 DLL（2.x 是单个 SARibbonBar.dll）
+    # SARibbon 3.0 拆成 SARibbonCore + SARibbonWidgets 两个 DLL，两个都必须部署
     set(_required_3rdparty SARibbonCore SARibbonWidgets DAWidgets qwtplot qtadvanceddocking-qt${QT_VERSION_MAJOR} quazip1-qt${QT_VERSION_MAJOR} spdlog)
     set(_missing_3rdparty)
     foreach(_req \${_required_3rdparty})

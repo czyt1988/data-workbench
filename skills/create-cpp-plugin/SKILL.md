@@ -139,14 +139,9 @@ add_library(${DA_PLUGIN_NAME} SHARED
 
 target_compile_definitions(${DA_PLUGIN_NAME} PRIVATE MyPlugin_BUILDLIB)
 
-# --- 第三方库导入（平台提供的宏） ---
-damacro_import_SARibbonBar(${DA_PLUGIN_NAME} ${DAWorkbench_INSTALL_DIR})
-damacro_import_DALiteCtk(${DA_PLUGIN_NAME} ${DAWorkbench_INSTALL_DIR})
-damacro_import_QtAdvancedDocking(${DA_PLUGIN_NAME} ${DAWorkbench_INSTALL_DIR})
-damacro_import_qwt(${DA_PLUGIN_NAME} ${DAWorkbench_INSTALL_DIR})
-damacro_import_orderedmap(${DA_PLUGIN_NAME} ${DAWorkbench_INSTALL_DIR})
-damacro_import_Python(${DA_PLUGIN_NAME} ${DAWorkbench_INSTALL_DIR})
-damacro_import_pybind11(${DA_PLUGIN_NAME} ${DAWorkbench_INSTALL_DIR})
+# --- 第三方库导入（da_link_3rdparty；插件工程里通常由 da_add_plugin(... THIRDPARTY ...) 代劳） ---
+da_link_3rdparty(${DA_PLUGIN_NAME}
+    LIBS SARibbon ctk ads qwt orderedmap python pybind11)
 
 # --- DAWorkbench 组件依赖 ---
 # 注意：DAWorkFlow 已废弃（用 DAPyWorkFlow），DACommonWidgets 已合并到 DAGui
@@ -714,18 +709,21 @@ bool MyWorker::loadFromXml(const QDomElement& parentElement)
 
 > **已废弃**：`DAWorkFlow` → 用 `DAPyWorkFlow`；`DACommonWidgets` → 已合并到 `DAGui`。
 
-## 第三方库导入宏
+## 第三方库导入（THIRDPARTY / LIBS 名称）
 
-| 宏 | 导入库 |
+`da_add_plugin()` 的 `THIRDPARTY` 参数与 `da_link_3rdparty(... LIBS ...)` 使用同一套逻辑名，
+统一导入，不再有 `damacro_import_*` 宏：
+
+| 名称 | 导入库 |
 |----|--------|
-| `damacro_import_SARibbonBar` | SARibbonBar（Ribbon 工具栏） |
-| `damacro_import_DALiteCtk` | DALiteCtk |
-| `damacro_import_QtAdvancedDocking` | ADS（停靠面板） |
-| `damacro_import_qwt` | Qwt（科学绘图） |
-| `damacro_import_orderedmap` | tsl::ordered_map |
-| `damacro_import_Python` | Python3 开发库 |
-| `damacro_import_pybind11` | pybind11 头文件 |
-| `damacro_import_spdlog` | spdlog（日志） |
+| `SARibbon` | SARibbon 3.0（Ribbon 工具栏，链接 `SARibbon::Widgets`；无 2.x 兼容包） |
+| `ctk` | DALiteCtk |
+| `ads` | ADS（停靠面板） |
+| `qwt` | Qwt（科学绘图） |
+| `orderedmap` | tsl::ordered_map |
+| `python` | Python3 开发库 |
+| `pybind11` | pybind11 头文件 |
+| `spdlog` | spdlog（日志） |
 
 ## 常见陷阱
 

@@ -70,12 +70,6 @@ set(SARIBBON_BUILD_STATIC_LIBS OFF CACHE BOOL "force set SARIBBON_BUILD_STATIC_L
 # QWK 子模块的自动 git submodule update —— 内网构建不能联网拉源码
 set(SARIBBON_USE_FRAMELESS_LIB OFF CACHE BOOL "force set SARIBBON_USE_FRAMELESS_LIB off" FORCE)
 set(SARIBBON_QWK_AUTO_INIT_SUBMODULE OFF CACHE BOOL "force set SARIBBON_QWK_AUTO_INIT_SUBMODULE off，no network" FORCE)
-# 2.x 兼容层（include/SARibbonBar 转发头 + SARibbonBar CMake 薄壳）：平台自己的代码已迁到
-# 3.0 原生 <SARibbonWidgets/...> 与 SARibbon::Widgets，但外部插件仍可能按 2.x 的扁平
-# #include "SARibbonBar.h" / find_package(SARibbonBar) 编译，插件生态过渡期内保持开启。
-# 需要纯 3.0 安装布局时用 -DDA_SARIBBON_LEGACY_COMPAT=OFF。
-set(DA_SARIBBON_LEGACY_COMPAT ON CACHE BOOL "install SARibbon 2.x compatibility layer (forwarding headers + SARibbonBar package)" )
-set(SARIBBON_INSTALL_LEGACY_COMPAT ${DA_SARIBBON_LEGACY_COMPAT} CACHE BOOL "force set SARIBBON_INSTALL_LEGACY_COMPAT" FORCE)
 #zlib
 set(ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "force set ZLIB_BUILD_EXAMPLES off" FORCE)
 #quazip

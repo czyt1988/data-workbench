@@ -2,7 +2,7 @@
 # DAWorkbench 第三方库统一导入
 #
 # da_link_3rdparty(<target>
-#     LIBS <SARibbonBar|DALiteCtk|DAWidgets|ads|qwt|spdlog|quazip|python|pybind11|orderedmap ...>
+#     LIBS <SARibbon|DALiteCtk|DAWidgets|ads|qwt|spdlog|quazip|python|pybind11|orderedmap ...>
 #     [INSTALL_DIR <dir>]      # 插件 standalone 构建时传入 DAWorkbench 安装目录
 #     [SCOPE <PUBLIC|PRIVATE>] # 链接作用域，默认 PRIVATE（pybind11/orderedmap 为 PUBLIC，见下）
 # )
@@ -68,45 +68,28 @@ function(_da_3rdparty_find_in_sharecmake _pkg _install_dir)
     message(FATAL_ERROR "da_link_3rdparty: can not find ${_pkg}")
 endfunction()
 
-# 查找 SARibbon：3.0 是组件化包（lib/cmake/SARibbon，target SARibbon::Widgets），
-# 2.x 只有旧包名（lib/cmake/SARibbonBar，target SARibbonBar::SARibbonBar）。
-# 先按 3.0 找，找不到再回退旧包名——平台自己的代码已改用 3.0 原生头文件路径，
-# 但只要安装目录里仍是 2.x 布局（或用户只装了旧包），回退分支保证工程仍能配置。
-# 结果经 PARENT_SCOPE 回传（find_package 的 FOUND 变量只在本函数作用域）：
-#   DA_SARIBBON_NATIVE   —— 找到 3.0 的 SARibbon 包（链接 SARibbon::Widgets）
-#   DA_SARIBBON_LEGACY   —— 兼容薄壳 SARibbonBar::SARibbonBar 可用（过渡期扁平 include 用）
+# 查找 SARibbon 3.0：组件化包（lib/cmake/SARibbon，target SARibbon::Widgets）。
+# 3.0 已移除 2.x 兼容层——没有 SARibbonBar 包、没有 SARibbonBar::SARibbonBar 目标、
+# 也没有 include/SARibbonBar 转发目录，所以这里只认 SARibbon 包，找不到直接报错并
+# 指向迁移文档，不做静默回退（静默回退在 3.0 下已经无处可退）。
 function(_da_3rdparty_find_saribbon _install_dir)
-    set(DA_SARIBBON_NATIVE OFF PARENT_SCOPE)
-    set(DA_SARIBBON_LEGACY OFF PARENT_SCOPE)
     if(_install_dir)
         find_package(SARibbon 3.0 CONFIG QUIET COMPONENTS Widgets
             PATHS "${_install_dir}" NO_DEFAULT_PATH)
         if(NOT SARibbon_FOUND)
-            find_package(SARibbonBar CONFIG QUIET PATHS "${_install_dir}" NO_DEFAULT_PATH)
-        endif()
-        if(NOT SARibbon_FOUND AND NOT SARibbonBar_FOUND)
             message(FATAL_ERROR
-                "da_link_3rdparty: neither SARibbon (3.0, lib/cmake/SARibbon) nor SARibbonBar (2.x) "
-                "was found in: ${_install_dir}")
+                "da_link_3rdparty: SARibbon 3.0 package not found in: ${_install_dir}\n"
+                "  3.0 不再提供 2.x 的 SARibbonBar 包/目标/include 目录。"
+                "请用 3.0 的 SARibbon 重新编译安装 src/3rdparty，"
+                "或按迁移文档把消费方式改为 find_package(SARibbon 3.0 COMPONENTS Widgets) + SARibbon::Widgets。")
         endif()
     else()
         find_package(SARibbon 3.0 CONFIG QUIET COMPONENTS Widgets)
         if(NOT SARibbon_FOUND)
-            # 回退 2.x 安装布局（DA_INSTALL_LIB_CMAKE_PATH 下按版本目录 glob）
-            _da_3rdparty_find_in_libcmake(SARibbonBar "")
-        endif()
-    endif()
-    if(SARibbon_FOUND)
-        set(DA_SARIBBON_NATIVE ON PARENT_SCOPE)
-        # 过渡期：3.0 安装目录默认还带 SARibbonBar 兼容薄壳。装了就一并找出来，
-        # 让外部插件里 2.x 的扁平 #include "SARibbonBar.h" 继续能编译（见下方链接分支）。
-        if(_install_dir)
-            find_package(SARibbonBar CONFIG QUIET PATHS "${_install_dir}" NO_DEFAULT_PATH)
-        else()
-            find_package(SARibbonBar CONFIG QUIET)
-        endif()
-        if(TARGET SARibbonBar::SARibbonBar)
-            set(DA_SARIBBON_LEGACY ON PARENT_SCOPE)
+            message(FATAL_ERROR
+                "da_link_3rdparty: SARibbon 3.0 package not found. "
+                "3.0 已移除 2.x 的 SARibbonBar 包/目标/include 目录，"
+                "请确认 src/3rdparty 已用 3.0 的 SARibbon 重新编译安装。")
         endif()
     endif()
 endfunction()
@@ -131,23 +114,10 @@ function(da_link_3rdparty _target)
             set(_scope PUBLIC)
         endif()
 
-        if(_lib STREQUAL "SARibbon" OR _lib STREQUAL "SARibbonBar")
-            # 逻辑名沿用历史写法 SARibbonBar（插件模板/文档都在用），实现优先 3.0 新包名
+        if(_lib STREQUAL "SARibbon")
             _da_3rdparty_find_saribbon("${_da_INSTALL_DIR}")
-            if(DA_SARIBBON_NATIVE)
-                target_link_libraries(${_target} ${_scope} SARibbon::Widgets)
-                message(STATUS "  |-${_target} link SARibbon::Widgets (${_scope})")
-                # 服务器/外部插件仍可能按 2.x 扁平方式包含（#include "SARibbonBar.h"）。
-                # 兼容薄壳存在时一并链接：它只贡献 include/SARibbonBar 头搜索路径，
-                # 指向同一个 SARibbon::Widgets，不会重复链接库。
-                if(DA_SARIBBON_LEGACY)
-                    target_link_libraries(${_target} ${_scope} SARibbonBar::SARibbonBar)
-                    message(STATUS "  |-${_target} also link SARibbonBar::SARibbonBar (${_scope}, 2.x include compat)")
-                endif()
-            else()
-                target_link_libraries(${_target} ${_scope} SARibbonBar::SARibbonBar)
-                message(STATUS "  |-${_target} link SARibbonBar::SARibbonBar (${_scope}, 2.x package)")
-            endif()
+            target_link_libraries(${_target} ${_scope} SARibbon::Widgets)
+            message(STATUS "  |-${_target} link SARibbon::Widgets (${_scope})")
         elseif(_lib STREQUAL "DALiteCtk" OR _lib STREQUAL "ctk")
             _da_3rdparty_find_in_libcmake(DALiteCtk "${_da_INSTALL_DIR}")
             target_link_libraries(${_target} ${_scope} DALiteCtk::DALiteCtk)
@@ -222,7 +192,7 @@ function(da_link_3rdparty _target)
             message(STATUS "  |-${_target} link tsl::ordered_map (${_scope})")
         else()
             message(FATAL_ERROR "da_link_3rdparty(${_target}): unknown 3rdparty lib '${_lib}', "
-                "supported: SARibbon SARibbonBar DALiteCtk DAWidgets ads qwt spdlog quazip python pybind11 orderedmap")
+                "supported: SARibbon DALiteCtk DAWidgets ads qwt spdlog quazip python pybind11 orderedmap")
         endif()
     endforeach()
 endfunction()
@@ -231,7 +201,7 @@ endfunction()
 # 供插件 standalone 构建使用：DAWorkbenchTargets.cmake 的导出目标 INTERFACE 依赖
 # pybind11::headers / qwt::plot / ads::... 等第三方目标，必须先存在才能 include。
 function(da_link_3rdparty_find_all)
-    # SARibbon 优先 3.0 新包名（SARibbon::Widgets / SARibbon::Core），旧包名由函数内部回退
+    # SARibbon 3.0（SARibbon::Widgets，core 由它传递；无 2.x 兼容包）
     _da_3rdparty_find_saribbon("")
     # 常规 lib/cmake 包
     foreach(_pkg DALiteCtk DAWidgets spdlog qwt)

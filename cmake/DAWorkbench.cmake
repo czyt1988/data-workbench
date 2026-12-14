@@ -35,7 +35,7 @@
 #     [QT_PRIVATE <comp...>]
 #     [LINK_PUBLIC <mod...>]            # PUBLIC 链接 DAWorkbench::<mod>
 #     [LINK_PRIVATE <mod...>]
-#     [THIRDPARTY <lib...>]             # 经 da_link_3rdparty 导入（SARibbonBar/qwt/...）
+#     [THIRDPARTY <lib...>]             # 经 da_link_3rdparty 导入（SARibbon/qwt/...）
 #     [THIRDPARTY_PUBLIC <lib...>]      # 同上，但 PUBLIC 链接（下游需要其头文件路径）
 #     [HEADERS <files...>]              # 显式头文件清单（安装到 include/DAWorkbench/<name>）
 #     [HEADERS_DIRS <dir...>]           # 相对子目录列表（'.'=模块根），GLOB 收集 *.h/*.hpp 安装
