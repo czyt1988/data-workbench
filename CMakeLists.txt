@@ -301,16 +301,46 @@ message(STATUS "COPY ${CMAKE_CURRENT_LIST_DIR}/src/PyScripts DESTINATION ${CMAKE
 if(DA_ENABLE_AUTO_INSTALL_PYTHON_ENV)
     # 如果使用的是非系统目录下的 Python 可以通过指定 Python3_ROOT_DIR 改变查找路径
     find_package(Python3 COMPONENTS Interpreter Development REQUIRED)
-    if(${Python3_FOUND})
+    if(Python3_FOUND)
         if(WIN32)
-            set(DA_PYTHON_DLL_PATH ${Python3_RUNTIME_LIBRARY_DIRS}/python${Python3_VERSION_MAJOR}${Python3_VERSION_MINOR}.dll)
-            # 把dll复制到bin中否则无法运行
-            file(COPY ${DA_PYTHON_DLL_PATH} DESTINATION ${CMAKE_BINARY_DIR}/${CMAKE_INSTALL_BINDIR})
-            install(FILES
-                    ${DA_PYTHON_DLL_PATH}
-                    DESTINATION
-                    ${CMAKE_INSTALL_BINDIR}
-             )
+            # Python 运行时 DLL 的文件名由 ABI 决定（python311.dll / python312.dll ...），不能用
+            # Python3_VERSION 直接拼：Python3_RUNTIME_LIBRARY_DIRS 来自 find_package 的内部缓存，
+            # 机器上装了多套 Python、或构建目录是旧 Python 版本配置遗留下来的时，它可能指向另一套
+            # Python 的目录（例如解释器已换成 3.12，目录却还是 .../Python311），拼出来的
+            # .../Python311/python312.dll 必然不存在，file(COPY) 会让 configure 直接失败。
+            # 因此按「解释器所在目录 → 运行时库目录」的顺序查找与当前 ABI 同名的 DLL，
+            # 找不到再退化为解释器目录下 python3XX.dll 的通配匹配；确实没有时只告警、不中断配置。
+            set(DA_PYTHON_DLL_PATH "")
+            set(DA_PYTHON_DLL_NAME "python${Python3_VERSION_MAJOR}${Python3_VERSION_MINOR}.dll")
+            get_filename_component(_da_python_bin_dir "${Python3_EXECUTABLE}" DIRECTORY)
+            foreach(_da_python_dir "${_da_python_bin_dir}" ${Python3_RUNTIME_LIBRARY_DIRS})
+                if(EXISTS "${_da_python_dir}/${DA_PYTHON_DLL_NAME}")
+                    set(DA_PYTHON_DLL_PATH "${_da_python_dir}/${DA_PYTHON_DLL_NAME}")
+                    break()
+                endif()
+            endforeach()
+            if(NOT DA_PYTHON_DLL_PATH)
+                file(GLOB _da_python_dlls "${_da_python_bin_dir}/python3[0-9]*.dll")
+                list(FILTER _da_python_dlls INCLUDE REGEX "python3[0-9]+\\.dll$")
+                if(_da_python_dlls)
+                    list(GET _da_python_dlls 0 DA_PYTHON_DLL_PATH)
+                endif()
+            endif()
+            if(DA_PYTHON_DLL_PATH)
+                message(STATUS "Python runtime DLL: ${DA_PYTHON_DLL_PATH}")
+                # 把dll复制到bin中否则无法运行
+                file(COPY "${DA_PYTHON_DLL_PATH}" DESTINATION ${CMAKE_BINARY_DIR}/${CMAKE_INSTALL_BINDIR})
+                install(FILES
+                        "${DA_PYTHON_DLL_PATH}"
+                        DESTINATION
+                        ${CMAKE_INSTALL_BINDIR}
+                 )
+            else()
+                message(WARNING
+                        "Python runtime DLL not found: ${DA_PYTHON_DLL_NAME} (Python3_EXECUTABLE=${Python3_EXECUTABLE}). "
+                        "Install a matching Python or pass -DPython3_ROOT_DIR=<python-dir>; "
+                        "the application may fail to start without it.")
+            endif()
         endif()
     endif()
 endif()
