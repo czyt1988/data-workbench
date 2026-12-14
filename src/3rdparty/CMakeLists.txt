@@ -1,4 +1,4 @@
-﻿
+
 # Cmake的命令不区分打下写，例如message，set等命令；但Cmake的变量区分大小写
 # 为统一风格，本项目的Cmake命令全部采用小写，变量全部采用大写加下划线组合。
 
@@ -47,6 +47,10 @@ set(DAWIDGETS_BUILD_SHARED ON CACHE BOOL "force set DAWIDGETS_BUILD_SHARED on" F
 set(DAWIDGETS_BUILD_DEMO OFF CACHE BOOL "force set DAWIDGETS_BUILD_DEMO off" FORCE)
 set(DAWIDGETS_BUILD_TESTS OFF CACHE BOOL "force set DAWIDGETS_BUILD_TESTS off" FORCE)
 #spdlog
+# 强制动态库：主工程安装期会校验 spdlog.dll（dafun_install_3rdparty_runtime），
+# 而 spdlog 的 SPDLOG_BUILD_SHARED 默认 OFF，不能依赖 BUILD_SHARED_LIBS 的缓存值，
+# 否则不同构建目录可能一个出 DLL、一个出静态库（Release 缺失 spdlog.dll 即安装失败）
+set(SPDLOG_BUILD_SHARED ON CACHE BOOL "force set SPDLOG_BUILD_SHARED on" FORCE)
 set(SPDLOG_BUILD_EXAMPLE OFF CACHE BOOL "force set SPDLOG_BUILD_EXAMPLE off" FORCE)
 set(SPDLOG_BUILD_TESTS OFF CACHE BOOL "force set SPDLOG_BUILD_TESTS off" FORCE)
 set(SPDLOG_INSTALL ON CACHE BOOL "force set SPDLOG_INSTALL ON" FORCE)

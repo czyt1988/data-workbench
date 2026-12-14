@@ -63,8 +63,9 @@ endfunction()
 #   换版本时同步改（安装期由 top-level CMakeLists 的 install(FILES) 兜底）
 # - 带 Qt 版本号的库用 ${QT_VERSION_MAJOR} 适配 Qt5/Qt6，因此必须在**调用期**展开：
 #   本函数不能是文件顶层的 set()，否则 include 时 QT_VERSION_MAJOR 尚未由 find_package 确定。
-# - spdlog 默认构建为动态库（SPDLOG_BUILD_SHARED 默认 ON），DAMessageHandler
-#   链接后运行期依赖 spdlog.dll，必须列入；pybind11/ordered-map 是头文件库，无 DLL，不列入
+# - spdlog 由 src/3rdparty/CMakeLists.txt 强制构建为动态库（SPDLOG_BUILD_SHARED ON，
+#   上游默认是 OFF），DAMessageHandler 链接后运行期依赖 spdlog.dll，必须列入；
+#   pybind11/ordered-map 是头文件库，无 DLL，不列入
 # 新增第三方库时，在此列表追加基名即可。
 function(dafun_3rdparty_dll_basenames _outvar)
     set(_basenames
