@@ -15,8 +15,8 @@ cmake_minimum_required(VERSION 3.16)
 # 否则 tag 和程序里 --version 打印的版本会各说各话。
 # 注意：改了这里要保证与 tag 一致，release workflow 会校验。
 set(DA_VERSION_MAJOR 0 CACHE STRING "主版本号")
-set(DA_VERSION_MINOR 2 CACHE STRING "次版本号")
-set(DA_VERSION_PATCH 1 CACHE STRING "补丁号")
+set(DA_VERSION_MINOR 3 CACHE STRING "次版本号")
+set(DA_VERSION_PATCH 0 CACHE STRING "补丁号")
 # 防御：CMakeCache 里可能残留非数字值（例如历史上用 -DDA_VERSION_MAJOR=$env:XXX 这种
 # 未展开的写法传过）。set(... CACHE) 不会覆盖已有缓存项，坏值会一路带到 project()，
 # 报 "VERSION ... format invalid"，指向的还是 project() 而不是根因，极难排查。
