@@ -86,12 +86,22 @@ QVector< QVector< double > > DAChartAddtGridRasterDataWidget::dataframeToMatrix(
 	QVector< QVector< double > > res;
 	try {
 		auto shape = df.shape();
-		res.reserve(static_cast< int >(shape.second));
-		for (std::size_t i = 0; i < shape.second; ++i) {
-			QVector< double > col;
-			col.reserve(static_cast< int >(shape.first));
-			df[ i ].castTo< double >(std::back_inserter(col));
-			res.push_back(col);
+		// 先按列读出，再按行组织为 data[row][column]（y 行、x 列）：
+		// 与 QwtMatrixRasterData / NumPy 的行主序一致，无需再转置
+		QVector< QVector< double > > columns(static_cast< int >(shape.second));
+		for (std::size_t j = 0; j < shape.second; ++j) {
+			columns[ static_cast< int >(j) ].reserve(static_cast< int >(shape.first));
+			df[ j ].castTo< double >(std::back_inserter(columns[ static_cast< int >(j) ]));
+		}
+		res.reserve(static_cast< int >(shape.first));
+		for (std::size_t i = 0; i < shape.first; ++i) {
+			QVector< double > row;
+			row.reserve(static_cast< int >(shape.second));
+			for (std::size_t j = 0; j < shape.second; ++j) {
+				const QVector< double >& col = columns[ static_cast< int >(j) ];
+				row.push_back(i < static_cast< std::size_t >(col.size()) ? col[ static_cast< int >(i) ] : 0.0);
+			}
+			res.push_back(row);
 		}
 	} catch (const std::exception& e) {
 		qWarning() << e.what();
@@ -196,7 +206,7 @@ QwtGridRasterData* DAChartAddtGridRasterDataWidget::makeGridDataFromUI()
 
 		QVector< QVector< double > > value = dataframeToMatrix(valueDf);
 
-		// 创建 QwtMatrixRasterData 对象
+		// 创建 QwtGridRasterData 对象（value 为行主序 data[row][column]）
 		std::unique_ptr< QwtGridRasterData > gridData = std::make_unique< QwtGridRasterData >();
 		gridData->setValue(x, y, value);
 

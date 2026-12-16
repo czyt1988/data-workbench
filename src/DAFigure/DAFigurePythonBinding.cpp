@@ -424,12 +424,9 @@ private:
     // Convert pybind11::dict to QwtGridRasterData*
     // Dict keys: z (2D list), x_interval [min,max], y_interval [min,max], cmap (string)
     //
-    // QwtGridRasterData::setValue documentation says:
-    //   data matrix.size = xAxis.size
-    //   data matrix.at(n).size = yAxis.size
-    // So v is indexed as v[x][y] (column-major).
-    // Python z matrix is z[y][x] (row-major, standard numpy layout).
-    // We must transpose: v[x][y] = z[y][x]
+    // QwtGridRasterData uses the same row-major layout as QwtMatrixRasterData
+    // and NumPy: v[row][column] = v[y][x]. Python z is z[y][x], so no
+    // transpose is needed.
     static QwtGridRasterData* convertToRasterData(const pybind11::dict& gridData)
     {
         // Extract z matrix (2D list)
@@ -479,15 +476,16 @@ private:
                 yVec[i] = yMin;
         }
 
-        // Build value matrix (transposed: v[x][y] = z[y][x])
-        QVector< QVector< double > > v(numCols);
-        for (int xi = 0; xi < numCols; ++xi) {
-            v[xi].resize(numRows);
-            for (int yi = 0; yi < numRows; ++yi) {
-                if (xi < static_cast< int >(zRows[yi].cast< pybind11::list >().size())) {
-                    v[xi][yi] = zRows[yi].cast< pybind11::list >()[xi].cast< double >();
+        // Build value matrix directly in row-major order: v[y][x] = z[y][x]
+        QVector< QVector< double > > v(numRows);
+        for (int yi = 0; yi < numRows; ++yi) {
+            v[yi].resize(numCols);
+            pybind11::list row = zRows[yi].cast< pybind11::list >();
+            for (int xi = 0; xi < numCols; ++xi) {
+                if (xi < static_cast< int >(row.size())) {
+                    v[yi][xi] = row[xi].cast< double >();
                 } else {
-                    v[xi][yi] = 0.0;
+                    v[yi][xi] = 0.0;
                 }
             }
         }

@@ -1246,8 +1246,9 @@ enum SpectroColorMapTag
 enum RasterDataTag
 {
     RasterTagNone   = 0,  // 无数据/未知类型（读回后不携带栅格数据）
-    RasterTagGrid   = 1,  // QwtGridRasterData
-    RasterTagMatrix = 2   // QwtMatrixRasterData
+    RasterTagGrid   = 1,  // QwtGridRasterData（旧版列主序 v[x][y]，仅用于读取旧工程）
+    RasterTagMatrix = 2,  // QwtMatrixRasterData
+    RasterTagGridRowMajor = 3  // QwtGridRasterData（行主序 v[y][x]）
 };
 
 /**
@@ -1332,15 +1333,15 @@ void rasterDataOut(QDataStream& out, const QwtRasterData* rd)
         for (int j = 0; j < ny; ++j) {
             y[ j ] = grid->atY(j);
         }
-        // QwtGridRasterData::setValue 的矩阵布局为 v[xIndex][yIndex]
-        QVector< QVector< double > > v(nx);
-        for (int i = 0; i < nx; ++i) {
-            v[ i ].resize(ny);
-            for (int j = 0; j < ny; ++j) {
-                v[ i ][ j ] = grid->atValue(i, j);
+        // QwtGridRasterData::setValue 的矩阵布局为行主序 v[yIndex][xIndex]
+        QVector< QVector< double > > v(ny);
+        for (int j = 0; j < ny; ++j) {
+            v[ j ].resize(nx);
+            for (int i = 0; i < nx; ++i) {
+                v[ j ][ i ] = grid->atValue(i, j);
             }
         }
-        out << static_cast< int >(RasterTagGrid) << x << y << v << static_cast< int >(grid->resampleMode());
+        out << static_cast< int >(RasterTagGridRowMajor) << x << y << v << static_cast< int >(grid->resampleMode());
         return;
     }
     if (const QwtMatrixRasterData* mat = dynamic_cast< const QwtMatrixRasterData* >(rd)) {
@@ -1362,6 +1363,27 @@ QwtRasterData* rasterDataIn(QDataStream& in)
     in >> tag;
     switch (tag) {
     case RasterTagGrid: {
+        // 旧版工程：v 为列主序 v[x][y]，转换成当前的行主序 v[y][x] 后加载
+        QVector< double > x, y;
+        QVector< QVector< double > > v;
+        int resample = 0;
+        in >> x >> y >> v >> resample;
+        const int nx = x.size();
+        const int ny = y.size();
+        QVector< QVector< double > > rowMajor(ny);
+        for (int j = 0; j < ny; ++j) {
+            rowMajor[ j ].resize(nx);
+            for (int i = 0; i < nx; ++i) {
+                const bool hasColumn = i < v.size() && j < v[ i ].size();
+                rowMajor[ j ][ i ] = hasColumn ? v[ i ][ j ] : 0.0;
+            }
+        }
+        QwtGridRasterData* grid = new QwtGridRasterData();
+        grid->setValue(x, y, rowMajor);
+        grid->setResampleMode(static_cast< QwtGridRasterData::ResampleMode >(resample));
+        return grid;
+    }
+    case RasterTagGridRowMajor: {
         QVector< double > x, y;
         QVector< QVector< double > > v;
         int resample = 0;
