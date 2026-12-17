@@ -129,6 +129,8 @@
         <file>Icon/messageTypeWarning.svg</file>
     </qresource>
     <qresource prefix="/app/settingpages">
+        <file>Icon/settingpages/ribbon-panel-overflow-compress.svg</file>
+        <file>Icon/settingpages/ribbon-panel-overflow-scroll.svg</file>
         <file>Icon/settingpages/ribbon-style-lite-2r.svg</file>
         <file>Icon/settingpages/ribbon-style-lite-3r.svg</file>
         <file>Icon/settingpages/ribbon-style-standard-2r.svg</file>

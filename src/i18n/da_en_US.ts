@@ -3461,6 +3461,10 @@
         <source>Config file (%1) is missing the &lt;configs&gt; tag</source>
         <translation>Config file (%1) is missing the &lt;configs&gt; tag</translation>
     </message>
+    <message>
+        <source>Ribbon theme %1 in the config file has been upgraded to %2</source>
+        <translation>Ribbon theme %1 in the config file has been upgraded to %2</translation>
+    </message>
 </context>
 <context>
     <name>DA::DAAppController</name>
@@ -14363,6 +14367,122 @@
         <source>Bottom</source>
         <translation>Bottom</translation>
     </message>
+    <message>
+        <source>Modern</source>
+        <translation>Modern</translation>
+    </message>
+    <message>
+        <source>Engineering</source>
+        <translation>Engineering</translation>
+    </message>
+    <message>
+        <source>High Contrast</source>
+        <translation>High Contrast</translation>
+    </message>
+    <message>
+        <source>Office 2016</source>
+        <translation>Office 2016</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Classic</translation>
+    </message>
+    <message>
+        <source>Tonal</source>
+        <translation>Tonal</translation>
+    </message>
+    <message>
+        <source>Modern Light</source>
+        <translation>Modern Light</translation>
+    </message>
+    <message>
+        <source>Modern Blue</source>
+        <translation>Modern Blue</translation>
+    </message>
+    <message>
+        <source>Modern Green</source>
+        <translation>Modern Green</translation>
+    </message>
+    <message>
+        <source>Modern Dark</source>
+        <translation>Modern Dark</translation>
+    </message>
+    <message>
+        <source>Modern Midnight</source>
+        <translation>Modern Midnight</translation>
+    </message>
+    <message>
+        <source>Engineering Light</source>
+        <translation>Engineering Light</translation>
+    </message>
+    <message>
+        <source>Engineering Dark</source>
+        <translation>Engineering Dark</translation>
+    </message>
+    <message>
+        <source>Engineering Silver</source>
+        <translation>Engineering Silver</translation>
+    </message>
+    <message>
+        <source>Engineering Amber</source>
+        <translation>Engineering Amber</translation>
+    </message>
+    <message>
+        <source>Engineering Blueprint</source>
+        <translation>Engineering Blueprint</translation>
+    </message>
+    <message>
+        <source>Engineering Drafting</source>
+        <translation>Engineering Drafting</translation>
+    </message>
+    <message>
+        <source>High Contrast Yellow</source>
+        <translation>High Contrast Yellow</translation>
+    </message>
+    <message>
+        <source>High Contrast Cyan</source>
+        <translation>High Contrast Cyan</translation>
+    </message>
+    <message>
+        <source>High Contrast White</source>
+        <translation>High Contrast White</translation>
+    </message>
+    <message>
+        <source>Windows 7 Aero</source>
+        <translation>Windows 7 Aero</translation>
+    </message>
+    <message>
+        <source>Office 2013 White</source>
+        <translation>Office 2013 White</translation>
+    </message>
+    <message>
+        <source>Classic Blue</source>
+        <translation>Classic Blue</translation>
+    </message>
+    <message>
+        <source>Classic Silver</source>
+        <translation>Classic Silver</translation>
+    </message>
+    <message>
+        <source>Tonal Light</source>
+        <translation>Tonal Light</translation>
+    </message>
+    <message>
+        <source>Tonal Dark</source>
+        <translation>Tonal Dark</translation>
+    </message>
+    <message>
+        <source>Default (follow the system)</source>
+        <translation>Default (follow the system)</translation>
+    </message>
+    <message>
+        <source>Panels that do not fit the window width are collapsed into one button; click the button to open the panel in a popup.</source>
+        <translation>Panels that do not fit the window width are collapsed into one button; click the button to open the panel in a popup.</translation>
+    </message>
+    <message>
+        <source>The panel row keeps scrolling left and right with the arrow buttons at both ends.</source>
+        <translation>The panel row keeps scrolling left and right with the arrow buttons at both ends.</translation>
+    </message>
 </context>
 <context>
     <name>DA::DASettingPageLog</name>
@@ -21275,6 +21395,18 @@ Data and metadata share one undo unit (Ctrl+Z restores both). Continue?</transla
         <location line="+28"/>
         <source>Note: language and font changes take effect after restarting the program</source>
         <translation>Note: language and font changes take effect after restarting the program</translation>
+    </message>
+    <message>
+        <source>Overflowing panels</source>
+        <translation>Overflowing panels</translation>
+    </message>
+    <message>
+        <source>Collapse into a button</source>
+        <translation>Collapse into a button</translation>
+    </message>
+    <message>
+        <source>Scroll horizontally</source>
+        <translation>Scroll horizontally</translation>
     </message>
 </context>
 <context>

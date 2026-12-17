@@ -28,8 +28,9 @@
 
 | 设置项 | 控件 | 取值范围或选项 | 默认值 | 作用 |
 |--------|------|----------------|--------|------|
-| Ribbon 样式 | 四个带预览图的单选按钮 | `Standard Mode`、`Standard Mode With 2 Row`、`Compact Mode`、`Minimalist mode` | `Minimalist mode` | 换 Ribbon 的行数和高度，立即生效 |
-| `Ribbon theme` / Ribbon 主题 | 下拉框 | `Windows 7`、`Office 2013`、`Office 2016 Blue`、`Office 2016 Green`、`Office 2016 Dark`、`Office 2021 Blue`、`Office 2021 Green`、`Office 2021 Dark`、`Dark`、`Dark 2` | 不套用列表里的主题，保持框架默认外观 | 换 Ribbon 配色，立即生效并写入配置 |
+| Ribbon 样式 | 四个带预览图的单选按钮 | `Standard Mode` 标准、`Standard Mode With 2 Row` 两行标准、`Compact Mode` 紧凑、`Minimalist mode` 最小 | `Minimalist mode` | 换 Ribbon 的行数和高度，立即生效 |
+| `Overflowing panels` / 放不下的面板 | 两个带示意图标的单选按钮 | `Collapse into a button` 折叠为按钮、`Scroll horizontally` 横向滚动 | `Collapse into a button` | 决定当前标签页在窗口变窄、面板摆不下时怎么处理，立即生效 |
+| `Ribbon theme` / Ribbon 主题 | 下拉框，按主题系列分组 | `Default (follow the system)` 跟随系统，加现代、工程、高对比、Windows 7、Office 2013、Office 2016、经典、色调八个系列共 23 套配色 | `Default (follow the system)` | 换 Ribbon 配色，立即生效并写入配置 |
 | `Operation window tab position` / 操作窗口标签页位置 | 下拉框 | `Top` / 上方、`Bottom` / 下方 | `Bottom` / 下方 | 换工作流、绘图、数据三个操作区内部标签页的位置，立即生效 |
 | `Application font` / 应用字体 | 字体下拉框 | 系统已安装的字体 | 空，跟随系统默认字体 | 换界面字体 |
 | `Size` / 字号 | 数字框 | 6 到 72 | 当前系统默认字号 | 换界面字号 |
@@ -37,11 +38,13 @@
 | `Clear the saved window state` / 清除已保存的窗口状态 | 按钮 | 弹确认框 | 无 | 删掉界面状态文件；删除成功后在「Log」/ 消息 面板里记一条 |
 | `Interface language` / 界面语言 | 下拉框 | `System` / 跟随系统，加从翻译文件搜索目录得到的语言代码 | `System` | 换界面语言 |
 
-页面底部注明语言和字体改动在重启程序后生效。字体和语言在启动阶段读取，改完要重启；Ribbon 样式、主题、标签页方位和窗口状态开关在点应用时立即生效。
+页面底部注明语言和字体改动在重启程序后生效。字体和语言在启动阶段读取，改完要重启；Ribbon 样式、主题、面板处理方案、标签页方位和窗口状态开关在点应用时立即生效。
 
-Ribbon 样式四种模式的差别是功能组占三行还是两行、按钮区是宽松还是紧凑，选中时右侧的预览图跟着换。样式和主题都只影响外观，不改功能位置之外的内容。
+Ribbon 样式四种模式的差别是功能组占三行还是两行、按钮区是宽松还是紧凑：宽松模式有独立的标题栏，标题栏下面一行是标签栏；紧凑模式和最小模式没有独立标题栏，标签直接显示在标题行上，最小模式再压到两行。选中时下方的预览图跟着换。样式和主题都只影响外观，不改功能位置之外的内容。
 
-`Ribbon theme` 的初始配置值是 −1，表示不覆盖框架的默认主题，此时界面用框架自带外观。在视图标签页的「Appearance」/ 外观 面板里有同一个主题下拉框，两处改的是同一项，改完立即生效并写进配置。
+`Ribbon theme` 的初始配置值是 −1，表示不覆盖框架的默认主题——选 `Default (follow the system)` 就是这一项，界面用框架自带外观，系统切到深色模式时随之变深色。主题按系列分组：现代、工程、高对比、Windows 7、Office 2013、Office 2016、经典、色调，分组标题只是分类，不能选中。
+
+`Overflowing panels` 决定窗口变窄、当前标签页的面板摆不下时的处理方式。选 `Collapse into a button` 时，摆不下的面板整块折叠成一个按钮，点这个按钮会把该面板以弹窗形式展开；选 `Scroll horizontally` 时面板保持原样，标签页两端出现左右滚动按钮，通过滚动查看全部面板。两种方案都只影响显示方式，面板里的按钮位置不变。
 
 窗口状态那一项需要理解两件事：勾选时关闭软件会把窗口几何和停靠布局写进状态文件，下次启动恢复；不勾选时关闭软件会删除已经存在的状态文件，下次启动用默认布局。想回到默认布局又不想改开关，用「Clear the saved window state」/ 清除已保存的窗口状态 按钮，确认后删掉文件即可。
 
@@ -272,7 +275,7 @@ Ribbon 样式四种模式的差别是功能组占三行还是两行、按钮区�
 
 | 入口 | 位置 | 改什么 |
 |------|------|--------|
-| 主题下拉框 | 视图标签页的「Appearance」/ 外观 面板 | 与通用页的 `Ribbon theme` 是同一项 |
+| 图形主题（`Figure Theme` / 绘图主题 图库） | 图表编辑上下文标签页 | 改的是绘图区配色，与通用页的 `Ribbon theme` 不是同一项 |
 | `Manage Layouts`、`Reset Layout` | 视图标签页的「Layout」/ 布局 面板 | 界面布局方案的保存、应用、删除与重置 |
 | `Plugin Config` / 插件设置 | 主页「Config」/ 配置 面板 | 打开插件管理器，改插件的启用状态 |
 | 模型选择器与权限模式选择器 | 智能体会话的状态栏 | 切换当前使用的模型与权限模式，改动写进 `agent-config.json` 并对所有会话生效 |
@@ -286,6 +289,7 @@ Ribbon 样式四种模式的差别是功能组占三行还是两行、按钮区�
 |------|--------|----------|
 | 通用 | Ribbon 样式 | 立即 |
 | 通用 | `Ribbon theme` / Ribbon 主题 | 立即并写入配置 |
+| 通用 | `Overflowing panels` / 放不下的面板 | 立即并写入配置 |
 | 通用 | `Operation window tab position` / 操作窗口标签页位置 | 立即 |
 | 通用 | `Application font` / 应用字体、`Size` / 字号 | 重启程序 |
 | 通用 | `Is the geometry and status ... recorded` / 是否记录界面几何和状态 | 关闭时写文件，下次启动恢复 |
@@ -337,7 +341,9 @@ Ribbon 样式四种模式的差别是功能组占三行还是两行、按钮区�
 
 **消息面板被关掉之后找不到日志。** 到视图标签页的「Display」/ 视图显示 面板里点 `Show Information Window` / 信息窗口，把这个停靠面板找回来。
 
-**Ribbon 主题列表里没有想要的配色。** 主题是固定的十项，没有自定义颜色的入口，挑一个接近的使用。
+**Ribbon 主题列表里没有想要的配色。** 主题是固定的 23 套内置配色（分属八个系列），没有自定义颜色的入口，挑一个接近的使用。
+
+**升级后 Ribbon 主题变成默认外观了。** 主题编号在丝带升级时重排过，旧版本保存过的主题会自动换算成新编号对应的配色；换算不出对应关系的旧编号按默认主题处理，界面不会出现半套样式。到通用页的 `Ribbon theme` 里重新选一次即可，之后不会再变。
 
 **同一个工程在两台机器上打开的界面不一样。** 界面布局、主题、字体属于应用级设置，两台机器各自的配置不同；工程里带的是工作流、数据、绘图这些内容，见前一节。
 
@@ -378,6 +384,7 @@ Windows 上应用设置放在用户 AppData 目录下的 `DAWorkBench\config` �
 |------|--------|------|
 | 通用 | Ribbon 样式 | `ui.ribbon-style` |
 | 通用 | `Ribbon theme` / Ribbon 主题 | `ui.ribbon-theme` |
+| 通用 | `Overflowing panels` / 放不下的面板 | `ui.ribbon-panel-compress` |
 | 通用 | `Operation window tab position` / 操作窗口标签页位置 | `ui.dock-tab-position` |
 | 通用 | `Application font` / 应用字体 | `ui.font-family` |
 | 通用 | `Size` / 字号 | `ui.font-point-size` |

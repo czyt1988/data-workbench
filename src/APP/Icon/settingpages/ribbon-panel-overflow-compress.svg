@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设置页示意：标签页里放不下的面板折叠成一个按钮——左侧是正常面板，
+     右侧的方块按钮代表被折叠的面板，按钮上的下箭头表示点击后以弹窗展开该面板。
+     官方色板：#5280C1、#B2B2B2、#FFFFFF；禁渐变/阴影/<text>（DESIGN.md §4） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="32" viewBox="0 0 96 32">
+	<rect x="0.5" y="0.5" width="95" height="31" rx="4" fill="#FFFFFF" stroke="#B2B2B2"/>
+	<!-- 正常面板 1 -->
+	<rect x="6" y="5" width="16" height="13" rx="2" fill="#5280C1"/>
+	<rect x="7" y="21" width="14" height="3" rx="1.5" fill="#B2B2B2"/>
+	<!-- 正常面板 2 -->
+	<rect x="26" y="5" width="16" height="13" rx="2" fill="#5280C1"/>
+	<rect x="27" y="21" width="14" height="3" rx="1.5" fill="#B2B2B2"/>
+	<!-- 正常面板 3 -->
+	<rect x="46" y="5" width="16" height="13" rx="2" fill="#5280C1"/>
+	<rect x="47" y="21" width="14" height="3" rx="1.5" fill="#B2B2B2"/>
+	<!-- 折叠为按钮的面板：整块是一个按钮，带弹窗下箭头 -->
+	<rect x="69" y="4" width="21" height="21" rx="3" fill="#5280C1"/>
+	<path d="M75 11 L84 11 L79.5 18 Z" fill="#FFFFFF"/>
+</svg>

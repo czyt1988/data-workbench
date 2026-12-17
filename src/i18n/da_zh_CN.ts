@@ -3477,6 +3477,10 @@
         <source>Config file (%1) is missing the &lt;configs&gt; tag</source>
         <translation>配置文件(%1)缺失&lt;configs&gt;标签</translation>
     </message>
+    <message>
+        <source>Ribbon theme %1 in the config file has been upgraded to %2</source>
+        <translation>配置文件里的 Ribbon 主题 %1 已升级为 %2</translation>
+    </message>
 </context>
 <context>
     <name>DA::DAAppController</name>
@@ -14379,6 +14383,122 @@
         <source>Bottom</source>
         <translation>下方</translation>
     </message>
+    <message>
+        <source>Modern</source>
+        <translation>现代</translation>
+    </message>
+    <message>
+        <source>Engineering</source>
+        <translation>工程</translation>
+    </message>
+    <message>
+        <source>High Contrast</source>
+        <translation>高对比</translation>
+    </message>
+    <message>
+        <source>Office 2016</source>
+        <translation>Office 2016</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>经典</translation>
+    </message>
+    <message>
+        <source>Tonal</source>
+        <translation>色调</translation>
+    </message>
+    <message>
+        <source>Modern Light</source>
+        <translation>现代 浅色</translation>
+    </message>
+    <message>
+        <source>Modern Blue</source>
+        <translation>现代 蓝色</translation>
+    </message>
+    <message>
+        <source>Modern Green</source>
+        <translation>现代 绿色</translation>
+    </message>
+    <message>
+        <source>Modern Dark</source>
+        <translation>现代 深色</translation>
+    </message>
+    <message>
+        <source>Modern Midnight</source>
+        <translation>现代 午夜</translation>
+    </message>
+    <message>
+        <source>Engineering Light</source>
+        <translation>工程 浅色</translation>
+    </message>
+    <message>
+        <source>Engineering Dark</source>
+        <translation>工程 深色</translation>
+    </message>
+    <message>
+        <source>Engineering Silver</source>
+        <translation>工程 银灰</translation>
+    </message>
+    <message>
+        <source>Engineering Amber</source>
+        <translation>工程 琥珀</translation>
+    </message>
+    <message>
+        <source>Engineering Blueprint</source>
+        <translation>工程 蓝图</translation>
+    </message>
+    <message>
+        <source>Engineering Drafting</source>
+        <translation>工程 绘图纸</translation>
+    </message>
+    <message>
+        <source>High Contrast Yellow</source>
+        <translation>高对比 黄</translation>
+    </message>
+    <message>
+        <source>High Contrast Cyan</source>
+        <translation>高对比 青</translation>
+    </message>
+    <message>
+        <source>High Contrast White</source>
+        <translation>高对比 白</translation>
+    </message>
+    <message>
+        <source>Windows 7 Aero</source>
+        <translation>Windows 7 玻璃</translation>
+    </message>
+    <message>
+        <source>Office 2013 White</source>
+        <translation>Office 2013 白色</translation>
+    </message>
+    <message>
+        <source>Classic Blue</source>
+        <translation>经典 蓝色</translation>
+    </message>
+    <message>
+        <source>Classic Silver</source>
+        <translation>经典 银灰</translation>
+    </message>
+    <message>
+        <source>Tonal Light</source>
+        <translation>色调 浅色</translation>
+    </message>
+    <message>
+        <source>Tonal Dark</source>
+        <translation>色调 深色</translation>
+    </message>
+    <message>
+        <source>Default (follow the system)</source>
+        <translation>默认（跟随系统）</translation>
+    </message>
+    <message>
+        <source>Panels that do not fit the window width are collapsed into one button; click the button to open the panel in a popup.</source>
+        <translation>窗口宽度放不下的面板会折叠为一个按钮，点击按钮以弹窗显示该面板</translation>
+    </message>
+    <message>
+        <source>The panel row keeps scrolling left and right with the arrow buttons at both ends.</source>
+        <translation>面板排两端显示左右滚动按钮，通过滚动查看全部面板</translation>
+    </message>
 </context>
 <context>
     <name>DA::DASettingPageLog</name>
@@ -21285,6 +21405,18 @@ Data and metadata share one undo unit (Ctrl+Z restores both). Continue?</source>
         <location line="+28"/>
         <source>Note: language and font changes take effect after restarting the program</source>
         <translation>注意：语言和字体更改在重启程序后生效</translation>
+    </message>
+    <message>
+        <source>Overflowing panels</source>
+        <translation>放不下的面板</translation>
+    </message>
+    <message>
+        <source>Collapse into a button</source>
+        <translation>折叠为按钮</translation>
+    </message>
+    <message>
+        <source>Scroll horizontally</source>
+        <translation>横向滚动</translation>
     </message>
 </context>
 <context>

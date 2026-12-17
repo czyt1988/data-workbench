@@ -36,6 +36,7 @@ public:
     bool setAppConfig(DAAppConfig* p);
 private Q_SLOTS:
     void onButtonGroupRibbonStyleClicked(int id);
+    void onButtonGroupPanelOverflowClicked(int id);
     void onComboBoxRibbonThemeCurrentIndexChanged(int index);
     void onComboBoxLanguageCurrentIndexChanged(int index);
     void onComboBoxDockTabPositionCurrentIndexChanged(int index);
@@ -45,7 +46,7 @@ private Q_SLOTS:
     void onToolButtonClearSaveStateClicked();
 
 private:
-    // 填充 Ribbon 主题下拉
+    // 填充 Ribbon 主题下拉（按主题系列分组）
     void fillRibbonThemeCombo();
     // 填充语言下拉
     void fillLanguageCombo();
@@ -53,6 +54,8 @@ private:
     void fillDockTabPositionCombo();
     // 按当前设备像素比把 Ribbon 样式预览渲染到 labelImage
     void setRibbonStylePreview(const QIcon& icon);
+    // 刷新面板放不下时的处理方案说明文字
+    void updatePanelOverflowHint(bool compress);
 
 private:
     Ui::DASettingPageGeneral* ui;
@@ -61,7 +64,10 @@ private:
     QIcon mIconRibbonStandard2Row;
     QIcon mIconRibbonLite;
     QIcon mIconRibbonLite2Row;
+    QIcon mIconPanelCompress;
+    QIcon mIconPanelScroll;
     QButtonGroup mButtonGroupRibbonStyle;
+    QButtonGroup mButtonGroupPanelOverflow;
     SARibbonBar::RibbonStyles mOldRibbonStyle { SARibbonBar::RibbonStyleCompactTwoRow };
     SARibbonBar::RibbonStyles mNewRibbonStyle { SARibbonBar::RibbonStyleCompactTwoRow };
 };

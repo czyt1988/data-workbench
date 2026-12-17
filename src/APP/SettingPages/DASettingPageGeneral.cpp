@@ -5,16 +5,137 @@
 #include <QFileInfo>
 #include <QPixmap>
 #include <QSet>
+#include <QStandardItemModel>
 #include "ui_DASettingPageGeneral.h"
 #include "AppMainWindow.h"
 #include <SARibbonWidgets/SARibbonBar.h>
 #include <SARibbonWidgets/SARibbonGlobal.h>
 #include <SARibbonWidgets/SARibbonMainWindow.h>
+#include <SARibbonCore/SARibbonEnums.h>
+#include <SARibbonCore/SARibbonThemeData.h>
 #include "DAAppConfig.h"
 #include "DATranslatorManeger.h"
 #include "DALogCategory.h"
 namespace DA
 {
+
+namespace
+{
+// 面板压缩方案在按钮组里的 id（与 QButtonGroup 的 addButton 一一对应）
+constexpr int kPanelOverflowCompress = 1;
+constexpr int kPanelOverflowScroll   = 0;
+// 主题下拉里分类标题的占位数据，任何情况下都不对应一个可选主题
+constexpr int kThemeFamilyHeaderData = -2;
+
+/**
+ * @brief 主题系列的界面显示名
+ *
+ * 英文原文 + 行内中文注释，实际显示文本由 .ts 翻译提供。
+ */
+QString ribbonFamilyText(SARibbonThemeFamily family)
+{
+    switch (family) {
+    case SARibbonThemeFamily::Modern:
+        return DASettingPageGeneral::tr("Modern");  // cn:现代
+    case SARibbonThemeFamily::Engineering:
+        return DASettingPageGeneral::tr("Engineering");  // cn:工程
+    case SARibbonThemeFamily::HighContrast:
+        return DASettingPageGeneral::tr("High Contrast");  // cn:高对比
+    case SARibbonThemeFamily::Windows7:
+        return DASettingPageGeneral::tr("Windows 7");  // cn:Windows 7
+    case SARibbonThemeFamily::Office2013:
+        return DASettingPageGeneral::tr("Office 2013");  // cn:Office 2013
+    case SARibbonThemeFamily::Office2016:
+        return DASettingPageGeneral::tr("Office 2016");  // cn:Office 2016
+    case SARibbonThemeFamily::Classic:
+        return DASettingPageGeneral::tr("Classic");  // cn:经典
+    case SARibbonThemeFamily::Tonal:
+        return DASettingPageGeneral::tr("Tonal");  // cn:色调
+    }
+    return SARibbon::Core::SARibbonThemeData::familyDisplayName(family);
+}
+
+/**
+ * @brief 主题的界面显示名
+ *
+ * 英文原文 + 行内中文注释；SARibbon 后续新增而本页尚未收录的主题回退到库里的英文名。
+ */
+QString ribbonThemeText(SARibbonTheme theme)
+{
+    switch (theme) {
+    case SARibbonTheme::RibbonThemeModernLight:
+        return DASettingPageGeneral::tr("Modern Light");  // cn:现代 浅色
+    case SARibbonTheme::RibbonThemeModernBlue:
+        return DASettingPageGeneral::tr("Modern Blue");  // cn:现代 蓝色
+    case SARibbonTheme::RibbonThemeModernGreen:
+        return DASettingPageGeneral::tr("Modern Green");  // cn:现代 绿色
+    case SARibbonTheme::RibbonThemeModernDark:
+        return DASettingPageGeneral::tr("Modern Dark");  // cn:现代 深色
+    case SARibbonTheme::RibbonThemeModernMidnight:
+        return DASettingPageGeneral::tr("Modern Midnight");  // cn:现代 午夜
+    case SARibbonTheme::RibbonThemeEngineeringLight:
+        return DASettingPageGeneral::tr("Engineering Light");  // cn:工程 浅色
+    case SARibbonTheme::RibbonThemeEngineeringDark:
+        return DASettingPageGeneral::tr("Engineering Dark");  // cn:工程 深色
+    case SARibbonTheme::RibbonThemeEngineeringSilver:
+        return DASettingPageGeneral::tr("Engineering Silver");  // cn:工程 银灰
+    case SARibbonTheme::RibbonThemeEngineeringAmber:
+        return DASettingPageGeneral::tr("Engineering Amber");  // cn:工程 琥珀
+    case SARibbonTheme::RibbonThemeEngineeringBlueprint:
+        return DASettingPageGeneral::tr("Engineering Blueprint");  // cn:工程 蓝图
+    case SARibbonTheme::RibbonThemeEngineeringDrafting:
+        return DASettingPageGeneral::tr("Engineering Drafting");  // cn:工程 绘图纸
+    case SARibbonTheme::RibbonThemeHighContrastYellow:
+        return DASettingPageGeneral::tr("High Contrast Yellow");  // cn:高对比 黄
+    case SARibbonTheme::RibbonThemeHighContrastCyan:
+        return DASettingPageGeneral::tr("High Contrast Cyan");  // cn:高对比 青
+    case SARibbonTheme::RibbonThemeHighContrastWhite:
+        return DASettingPageGeneral::tr("High Contrast White");  // cn:高对比 白
+    case SARibbonTheme::RibbonThemeWindows7Aero:
+        return DASettingPageGeneral::tr("Windows 7 Aero");  // cn:Windows 7 玻璃
+    case SARibbonTheme::RibbonThemeOffice2013White:
+        return DASettingPageGeneral::tr("Office 2013 White");  // cn:Office 2013 白色
+    case SARibbonTheme::RibbonThemeOffice2016Blue:
+        return DASettingPageGeneral::tr("Office 2016 Blue");  // cn:Office 2016 蓝色
+    case SARibbonTheme::RibbonThemeOffice2016Green:
+        return DASettingPageGeneral::tr("Office 2016 Green");  // cn:Office 2016 绿色
+    case SARibbonTheme::RibbonThemeOffice2016Dark:
+        return DASettingPageGeneral::tr("Office 2016 Dark");  // cn:Office 2016 深色
+    case SARibbonTheme::RibbonThemeClassicBlue:
+        return DASettingPageGeneral::tr("Classic Blue");  // cn:经典 蓝色
+    case SARibbonTheme::RibbonThemeClassicSilver:
+        return DASettingPageGeneral::tr("Classic Silver");  // cn:经典 银灰
+    case SARibbonTheme::RibbonThemeTonalLight:
+        return DASettingPageGeneral::tr("Tonal Light");  // cn:色调 浅色
+    case SARibbonTheme::RibbonThemeTonalDark:
+        return DASettingPageGeneral::tr("Tonal Dark");  // cn:色调 深色
+    default:
+        break;
+    }
+    return SARibbon::Core::SARibbonThemeData::themeDisplayName(theme);
+}
+
+/**
+ * @brief 往主题下拉里插一条不可选的分类标题
+ */
+void addThemeFamilyHeader(QComboBox* combo, const QString& text)
+{
+    combo->addItem(QStringLiteral("— %1 —").arg(text), kThemeFamilyHeaderData);
+    QStandardItemModel* model = qobject_cast< QStandardItemModel* >(combo->model());
+    if (nullptr == model) {
+        return;
+    }
+    QStandardItem* item = model->item(combo->count() - 1);
+    if (nullptr == item) {
+        return;
+    }
+    // 分类标题只是分组标题：不可选、加粗，避免被当成可选主题
+    item->setFlags(Qt::NoItemFlags);
+    QFont font = item->font();
+    font.setBold(true);
+    item->setFont(font);
+}
+}  // namespace
 
 DASettingPageGeneral::DASettingPageGeneral(QWidget* parent)
     : DAAbstractSettingPage(parent)
@@ -23,6 +144,8 @@ DASettingPageGeneral::DASettingPageGeneral(QWidget* parent)
     , mIconRibbonStandard2Row(":/app/settingpages/Icon/settingpages/ribbon-style-standard-2r.svg")
     , mIconRibbonLite(":/app/settingpages/Icon/settingpages/ribbon-style-lite-3r.svg")
     , mIconRibbonLite2Row(":/app/settingpages/Icon/settingpages/ribbon-style-lite-2r.svg")
+    , mIconPanelCompress(":/app/settingpages/Icon/settingpages/ribbon-panel-overflow-compress.svg")
+    , mIconPanelScroll(":/app/settingpages/Icon/settingpages/ribbon-panel-overflow-scroll.svg")
 {
     ui->setupUi(this);
     mButtonGroupRibbonStyle.setExclusive(true);
@@ -41,6 +164,23 @@ DASettingPageGeneral::DASettingPageGeneral(QWidget* parent)
             this,
             &DASettingPageGeneral::onButtonGroupRibbonStyleClicked);
 #endif
+    // 标签页放不下的面板：压缩为按钮 / 横向滚动
+    mButtonGroupPanelOverflow.setExclusive(true);
+    mButtonGroupPanelOverflow.addButton(ui->radioButtonPanelCompress, kPanelOverflowCompress);
+    mButtonGroupPanelOverflow.addButton(ui->radioButtonPanelScroll, kPanelOverflowScroll);
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+    connect(&mButtonGroupPanelOverflow,
+            &QButtonGroup::idClicked,
+            this,
+            &DASettingPageGeneral::onButtonGroupPanelOverflowClicked);
+#else
+    connect(&mButtonGroupPanelOverflow,
+            QOverload< int >::of(&QButtonGroup::buttonClicked),
+            this,
+            &DASettingPageGeneral::onButtonGroupPanelOverflowClicked);
+#endif
+    ui->radioButtonPanelCompress->setIcon(mIconPanelCompress);
+    ui->radioButtonPanelScroll->setIcon(mIconPanelScroll);
     connect(ui->comboBoxRibbonTheme,
             QOverload< int >::of(&QComboBox::currentIndexChanged),
             this,
@@ -67,6 +207,7 @@ DASettingPageGeneral::DASettingPageGeneral(QWidget* parent)
     fillRibbonThemeCombo();
     fillLanguageCombo();
     fillDockTabPositionCombo();
+    updatePanelOverflowHint(true);
     // 字号默认
     ui->spinBoxFontSize->setRange(6, 72);
     ui->spinBoxFontSize->setValue(QApplication::font().pointSize() > 0 ? QApplication::font().pointSize() : 9);
@@ -79,9 +220,11 @@ DASettingPageGeneral::~DASettingPageGeneral()
 
 void DASettingPageGeneral::setRibbonStylePreview(const QIcon& icon)
 {
-    // 预览为 SVG，按当前设备像素比渲染物理尺寸，避免高分屏拉伸发虚
-    const qreal dpr = devicePixelRatioF();
-    const QSize physicalSize(qRound(240 * dpr), qRound(96 * dpr));
+    // 预览为 SVG：宽度固定，高度按样式图自身比例（四种样式的图高度不同），
+    // 再按当前设备像素比渲染物理尺寸，避免高分屏拉伸发虚
+    const qreal dpr         = devicePixelRatioF();
+    const QSize logicalSize = icon.actualSize(QSize(240, 240), QIcon::Normal);
+    const QSize physicalSize(qRound(logicalSize.width() * dpr), qRound(logicalSize.height() * dpr));
     QPixmap pm = icon.pixmap(physicalSize);
     pm.setDevicePixelRatio(dpr);
     ui->labelImage->setPixmap(pm);
@@ -91,30 +234,38 @@ void DASettingPageGeneral::fillRibbonThemeCombo()
 {
     ui->comboBoxRibbonTheme->blockSignals(true);
     ui->comboBoxRibbonTheme->clear();
-    // SARibbon 3.0 主题体系重组：2.x 的 Office2021* / Dark / Dark2 枚举已删除（并入 Modern 系列），
-    // Windows7 / Office2013 改为 Aero / White 变体，Office 2016 三色保留。
-    // 这里保留原下拉的精选清单，只把条目换成 3.0 的等价主题；3.0 新增的 Engineering /
-    // High Contrast / Classic / Tonal 系列（共 23 套）可用 SARibbonThemeData::families()
-    // + themesOfFamily() 做按系列分组的呈现，后续再补。
-    ui->comboBoxRibbonTheme->addItem(tr("Windows 7 Aero"),
-                                     static_cast< int >(SARibbonTheme::RibbonThemeWindows7Aero));  // cn:Windows 7
-    ui->comboBoxRibbonTheme->addItem(tr("Office 2013 White"),
-                                     static_cast< int >(SARibbonTheme::RibbonThemeOffice2013White));  // cn:Office 2013
-    ui->comboBoxRibbonTheme->addItem(tr("Office 2016 Blue"),
-                                     static_cast< int >(SARibbonTheme::RibbonThemeOffice2016Blue));  // cn:Office 2016 蓝色
-    ui->comboBoxRibbonTheme->addItem(tr("Office 2016 Green"),
-                                     static_cast< int >(SARibbonTheme::RibbonThemeOffice2016Green));  // cn:Office 2016 绿色
-    ui->comboBoxRibbonTheme->addItem(tr("Office 2016 Dark"),
-                                     static_cast< int >(SARibbonTheme::RibbonThemeOffice2016Dark));  // cn:Office 2016 深色
-    ui->comboBoxRibbonTheme->addItem(tr("Modern Light"),
-                                     static_cast< int >(SARibbonTheme::RibbonThemeModernLight));  // cn:Modern 浅色
-    ui->comboBoxRibbonTheme->addItem(tr("Modern Green"),
-                                     static_cast< int >(SARibbonTheme::RibbonThemeModernGreen));  // cn:Modern 绿色
-    ui->comboBoxRibbonTheme->addItem(tr("Modern Dark"),
-                                     static_cast< int >(SARibbonTheme::RibbonThemeModernDark));  // cn:Modern 深色
-    ui->comboBoxRibbonTheme->addItem(tr("Modern Midnight"),
-                                     static_cast< int >(SARibbonTheme::RibbonThemeModernMidnight));  // cn:Modern 午夜
+    // 第一项表示“不覆盖框架默认主题”：框架默认主题会跟随系统深浅色自动切换
+    const int defaultThemeValue = -1;
+    ui->comboBoxRibbonTheme->addItem(tr("Default (follow the system)"), defaultThemeValue);  // cn:默认（跟随系统）
+    // 其余条目按 SARibbon 的主题系列分组列出全部内置主题（3.0 共 8 个系列 23 套）
+    const QList< SARibbonThemeFamily > families = SARibbon::Core::SARibbonThemeData::families();
+    for (SARibbonThemeFamily family : families) {
+        const QList< SARibbonTheme > themes = SARibbon::Core::SARibbonThemeData::themesOfFamily(family);
+        if (themes.isEmpty()) {
+            continue;
+        }
+        addThemeFamilyHeader(ui->comboBoxRibbonTheme, ribbonFamilyText(family));
+        for (SARibbonTheme theme : themes) {
+            ui->comboBoxRibbonTheme->addItem(ribbonThemeText(theme), static_cast< int >(theme));
+        }
+    }
     ui->comboBoxRibbonTheme->blockSignals(false);
+}
+
+/**
+ * @brief 刷新“面板放不下时如何处理”的说明文字
+ * @param compress true 表示压缩为按钮，false 表示横向滚动
+ */
+void DASettingPageGeneral::updatePanelOverflowHint(bool compress)
+{
+    if (compress) {
+        ui->labelPanelOverflowHint->setText(
+            tr("Panels that do not fit the window width are collapsed into one button; click the button to open "
+               "the panel in a popup."));  // cn:窗口宽度放不下的面板会折叠为一个按钮，点击按钮以弹窗显示该面板
+    } else {
+        ui->labelPanelOverflowHint->setText(
+            tr("The panel row keeps scrolling left and right with the arrow buttons at both ends."));  // cn:面板排两端显示左右滚动按钮，通过滚动查看全部面板
+    }
 }
 
 void DASettingPageGeneral::fillLanguageCombo()
@@ -159,6 +310,7 @@ void DASettingPageGeneral::apply()
     DAUISettings s        = mAppConfig->ui();
     s.ribbonStyle         = static_cast< int >(mNewRibbonStyle);
     s.ribbonTheme         = ui->comboBoxRibbonTheme->currentData().toInt();
+    s.ribbonPanelCompress = ui->radioButtonPanelCompress->isChecked();
     s.language            = ui->comboBoxLanguage->currentData().toString();
     s.dockTabPosition     = (ui->comboBoxDockTabPosition->currentData().toString() == QLatin1String("top"))
                                 ? DADockTabPosition::Top
@@ -219,7 +371,15 @@ bool DASettingPageGeneral::setAppConfig(DAAppConfig* p)
     int tidx  = ui->comboBoxRibbonTheme->findData(theme);
     if (tidx >= 0) {
         ui->comboBoxRibbonTheme->setCurrentIndex(tidx);
+    } else {
+        // 无法识别的主题编号（正常已被配置层兜底）回退到“默认（跟随系统）”
+        ui->comboBoxRibbonTheme->setCurrentIndex(0);
     }
+    // 面板放不下时的处理方案
+    const bool panelCompress = cfgUI.ribbonPanelCompress;
+    ui->radioButtonPanelCompress->setChecked(panelCompress);
+    ui->radioButtonPanelScroll->setChecked(!panelCompress);
+    updatePanelOverflowHint(panelCompress);
     // language
     QString lang = cfgUI.language;
     int lidx    = ui->comboBoxLanguage->findData(lang);
@@ -272,6 +432,16 @@ void DASettingPageGeneral::onButtonGroupRibbonStyleClicked(int id)
 void DASettingPageGeneral::onComboBoxRibbonThemeCurrentIndexChanged(int index)
 {
     Q_UNUSED(index);
+    emit settingChanged();
+}
+
+/**
+ * @brief 面板放不下时的处理方案被切换
+ * @param id 按钮组 id（kPanelOverflowCompress / kPanelOverflowScroll）
+ */
+void DASettingPageGeneral::onButtonGroupPanelOverflowClicked(int id)
+{
+    updatePanelOverflowHint(id == kPanelOverflowCompress);
     emit settingChanged();
 }
 

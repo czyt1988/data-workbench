@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设置页示意：标签页里放不下的面板通过左右滚动查看——面板排两端各有一个滚动箭头，
+     面板保持原样。官方色板：#5280C1、#727272、#B2B2B2、#FFFFFF；禁渐变/阴影/<text>（DESIGN.md §4） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="32" viewBox="0 0 96 32">
+	<rect x="0.5" y="0.5" width="95" height="31" rx="4" fill="#FFFFFF" stroke="#B2B2B2"/>
+	<!-- 面板排：三块正常面板 -->
+	<rect x="16" y="5" width="20" height="14" rx="2" fill="#5280C1"/>
+	<rect x="17" y="22" width="18" height="3" rx="1.5" fill="#B2B2B2"/>
+	<rect x="39" y="5" width="20" height="14" rx="2" fill="#5280C1"/>
+	<rect x="40" y="22" width="18" height="3" rx="1.5" fill="#B2B2B2"/>
+	<rect x="62" y="5" width="20" height="14" rx="2" fill="#5280C1"/>
+	<rect x="63" y="22" width="18" height="3" rx="1.5" fill="#B2B2B2"/>
+	<!-- 左右滚动箭头 -->
+	<path d="M12 10 L12 20 L5 15 Z" fill="#727272"/>
+	<path d="M86 10 L86 20 L93 15 Z" fill="#727272"/>
+</svg>
