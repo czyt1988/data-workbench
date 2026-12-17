@@ -16,28 +16,28 @@
  * @def 版本号-minor（数字）
  */
 #ifndef DA_VERSION_MINOR
-#define DA_VERSION_MINOR 2
+#define DA_VERSION_MINOR 3
 #endif
 
 /**
  * @def 版本号-patch（数字）
  */
 #ifndef DA_VERSION_PATCH
-#define DA_VERSION_PATCH 1
+#define DA_VERSION_PATCH 0
 #endif
 
 /**
  * @def 版本号（字符串）
  */
 #ifndef DA_VERSION
-#define DA_VERSION "0.2.1"
+#define DA_VERSION "0.3.0"
 #endif
 
 /**
  * @def 编译的日期（字符串）
  */
 #ifndef DA_COMPILE_DATETIME
-#define DA_COMPILE_DATETIME "261214"
+#define DA_COMPILE_DATETIME "261217"
 #endif
 
 /**
@@ -58,7 +58,7 @@
  * @def 编译的日期（字符串）
  */
 #ifndef DA_COMPILE_DATETIME_DAY
-#define DA_COMPILE_DATETIME_DAY "14"
+#define DA_COMPILE_DATETIME_DAY "17"
 #endif
 
 /**
