@@ -47,7 +47,8 @@ enum class DAWorkspaceOverwritePolicy
 struct DAUISettings
 {
     int ribbonStyle = 34;  ///< SARibbonBar::RibbonStyleCompactTwoRow（0x02|0x20）
-    int ribbonTheme = -1;  ///< SARibbonTheme，-1 表示不覆盖框架默认主题
+    int ribbonTheme = -1;  ///< SARibbonTheme，-1 表示不覆盖框架默认主题；无法识别的编号在使用时被忽略
+    bool ribbonPanelCompress = true;  ///< 放置不下的面板是否压缩为按钮（false 则横向滚动）
     QString language;                                              ///< 语言代码，空表示跟随系统
     DADockTabPosition dockTabPosition = DADockTabPosition::Bottom;  ///< 内部标签页方位
     QString fontFamily;                                             ///< 应用字体族，空表示系统默认

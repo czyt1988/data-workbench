@@ -4,6 +4,7 @@
 #include "DAAppUI.h"
 #include "AppMainWindow.h"
 #include <SARibbonWidgets/SARibbonBar.h>
+#include <SARibbonCore/SARibbonThemeData.h>
 #include "DAAppActions.h"
 #include "Common/DARecentFilesManager.h"
 #include "DAMessageLogQueue.h"
@@ -46,9 +47,12 @@ void applyUISettings(const DAAppConfig& cfg, DAAppCore* core)
     }
     if (SARibbonBar* bar = mainWindow->ribbonBar()) {
         bar->setRibbonStyle(static_cast< SARibbonBar::RibbonStyles >(s.ribbonStyle));
+        // 当前标签页放不下的面板：压缩为按钮（默认）或保留横向滚动
+        bar->setPanelCompressionEnabled(s.ribbonPanelCompress);
     }
-    // ribbon 主题（-1 表示不覆盖框架默认主题）
-    if (s.ribbonTheme >= 0) {
+    // ribbon 主题（-1 表示不覆盖框架默认主题；无法识别的编号不施加，避免主题加载异常）
+    if (s.ribbonTheme >= 0
+        && SARibbon::Core::SARibbonThemeData::isBuiltInTheme(static_cast< SARibbonTheme >(s.ribbonTheme))) {
         mainWindow->setRibbonTheme(static_cast< SARibbonTheme >(s.ribbonTheme));
     }
     mainWindow->setSaveUIStateOnClose(s.saveUiStateOnClose);

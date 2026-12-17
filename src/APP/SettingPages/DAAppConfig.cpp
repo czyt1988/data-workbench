@@ -18,7 +18,21 @@ namespace DA
 
 namespace
 {
-constexpr int kConfigVersion = 1;
+// 配置格式版本。
+// 1：SARibbon 2.x 时代的主题编号；2：SARibbon 3.0 的主题体系（按系列分块编号）。
+// 版本号 < 2 的配置文件在加载时把主题编号迁移到 3.0，写回时即升为 2。
+constexpr int kConfigVersion = 2;
+// 未写 version 键的文件（JSON 配置的首个版本）按版本 1 处理
+constexpr int kLegacyConfigVersion = 1;
+
+// SARibbonBar::RibbonStyleFlag 的位定义（公共 ABI，不进头文件依赖：
+// 配置类只为拦截明显非法的值，样式语义仍由 SARibbonBar 自己解析）
+constexpr int kRibbonStyleLoose     = 0x0001;
+constexpr int kRibbonStyleCompact   = 0x0002;
+constexpr int kRibbonStyleThreeRow  = 0x0010;
+constexpr int kRibbonStyleTwoRow    = 0x0020;
+constexpr int kRibbonStyleSingleRow = 0x0040;
+constexpr int kRibbonStyleDefault   = kRibbonStyleCompact | kRibbonStyleTwoRow;  // CompactTwoRow
 
 // 日志级别名（下标与 DALogLevel 枚举值一一对应）
 const char* const kLogLevelNames[] = { "trace", "debug", "info", "warn", "error", "critical", "off" };
@@ -263,6 +277,125 @@ bool xmlTextToBool(const QString& s, bool def)
     return def;
 }
 
+// ---- Ribbon 主题/样式取值兜底 ----
+
+// 主题编号在配置里以整数存储，下面两张表是跨版本迁移用的历史数值表：
+// 左侧是 SARibbon 2.x 的编号，右侧是 3.0 的编号（见 SARibbonCore/SARibbonEnums.h）。
+// SARibbon 若再次重排主题编号，应追加新的迁移步骤，不要改写这里的历史映射。
+// 主题是否可用由使用方（DAAppConfigApplier / 设置页）用 SARibbonThemeData 校验并兜底，
+// 配置层只做“旧编号 → 新编号”的数据迁移，避免为此在配置类里引入图形库依赖。
+constexpr int kThemeModernLight        = 0;
+constexpr int kThemeModernGreen        = 2;
+constexpr int kThemeModernDark         = 3;
+constexpr int kThemeModernMidnight     = 4;
+constexpr int kThemeEngineeringLight   = 10;
+constexpr int kThemeHighContrastYellow = 20;
+constexpr int kThemeWindows7Aero       = 30;
+constexpr int kThemeOffice2013White    = 40;
+constexpr int kThemeOffice2016Blue     = 50;
+constexpr int kThemeOffice2016Green    = 51;
+constexpr int kThemeOffice2016Dark     = 52;
+constexpr int kThemeClassicBlue        = 60;
+constexpr int kThemeTonalLight         = 70;
+
+/**
+ * @brief 把 SARibbon 2.x 的主题编号映射为 3.0 的主题编号
+ * @param legacyValue 旧配置里的主题编号
+ * @return 对应的 3.0 主题编号；不在旧编号表内返回 -1
+ */
+int mapRibbon2xTheme(int legacyValue)
+{
+    // 2.x 是连续编号：0 Windows7、1 Office2013、2/3/4 Office2016 蓝/绿/深、
+    // 5/6/7 Office2021 蓝/绿/深、8 Dark、9 Dark2。
+    // 3.0 把 Office2021*/Dark/Dark2 并入 Modern 系列，Windows7/Office2013 改名为 Aero/White 变体。
+    switch (legacyValue) {
+    case 0:  // Windows7
+        return kThemeWindows7Aero;
+    case 1:  // Office2013
+        return kThemeOffice2013White;
+    case 2:  // Office2016Blue
+        return kThemeOffice2016Blue;
+    case 3:  // Office2016Green
+        return kThemeOffice2016Green;
+    case 4:  // Office2016Dark
+        return kThemeOffice2016Dark;
+    case 5:  // Office2021Blue
+        return kThemeModernLight;
+    case 6:  // Office2021Green
+        return kThemeModernGreen;
+    case 7:  // Office2021Dark
+        return kThemeModernDark;
+    case 8:  // Dark
+        return kThemeModernDark;
+    case 9:  // Dark2
+        return kThemeModernMidnight;
+    default:
+        break;
+    }
+    // 2.x 维护线后期按百位分块编号（100 Modern…、200 Engineering…、300 High Contrast…、
+    // 400 Classic…、500 Tonal…、600 Windows7Aero、700 Office2013White），逐块平移
+    if (legacyValue >= 100 && legacyValue <= 104) {
+        return kThemeModernLight + (legacyValue - 100);
+    }
+    if (legacyValue >= 200 && legacyValue <= 205) {
+        return kThemeEngineeringLight + (legacyValue - 200);
+    }
+    if (legacyValue >= 300 && legacyValue <= 302) {
+        return kThemeHighContrastYellow + (legacyValue - 300);
+    }
+    if (legacyValue >= 400 && legacyValue <= 401) {
+        return kThemeClassicBlue + (legacyValue - 400);
+    }
+    if (legacyValue >= 500 && legacyValue <= 501) {
+        return kThemeTonalLight + (legacyValue - 500);
+    }
+    if (legacyValue == 600) {
+        return kThemeWindows7Aero;
+    }
+    if (legacyValue == 700) {
+        return kThemeOffice2013White;
+    }
+    return -1;
+}
+
+/**
+ * @brief 迁移旧版本配置里的主题编号
+ * @param legacyValue 旧配置里的主题编号
+ * @return 迁移结果；不在任何旧编号表内时原样返回，由使用方校验后兜底
+ */
+int migrateRibbonTheme(int legacyValue)
+{
+    if (legacyValue < 0) {
+        return -1;
+    }
+    const int mapped = mapRibbon2xTheme(legacyValue);
+    if (mapped >= 0) {
+        return mapped;
+    }
+    // 不在旧编号表内：可能已经是 3.0 的编号（例如过渡版本写入的 30/40/50…），原样保留
+    return legacyValue;
+}
+
+/**
+ * @brief 校验 ribbon 样式位组合，非法值回退为默认样式
+ * @param value 配置里的样式位
+ * @return 合法的样式位，或默认的 CompactTwoRow
+ */
+int sanitizeRibbonStyle(int value)
+{
+    const int known = kRibbonStyleLoose | kRibbonStyleCompact | kRibbonStyleThreeRow | kRibbonStyleTwoRow
+                      | kRibbonStyleSingleRow;
+    if (value < 0 || (value & ~known) != 0) {
+        return kRibbonStyleDefault;
+    }
+    // 宽/紧凑只能选一种，行数也只能选一种
+    const int widths = value & (kRibbonStyleLoose | kRibbonStyleCompact);
+    const int rows   = value & (kRibbonStyleThreeRow | kRibbonStyleTwoRow | kRibbonStyleSingleRow);
+    const bool widthOk = (widths == kRibbonStyleLoose) || (widths == kRibbonStyleCompact);
+    const bool rowOk = (rows == kRibbonStyleThreeRow) || (rows == kRibbonStyleTwoRow) || (rows == kRibbonStyleSingleRow);
+    return (widthOk && rowOk) ? value : kRibbonStyleDefault;
+}
+
 // ---- 取值范围规范化（加载与 setter 共用） ----
 
 void normalizeUI(DAUISettings& s)
@@ -270,6 +403,7 @@ void normalizeUI(DAUISettings& s)
     if (s.ribbonTheme < 0) {
         s.ribbonTheme = -1;
     }
+    s.ribbonStyle = sanitizeRibbonStyle(s.ribbonStyle);
     if (s.fontPointSize <= 0.0) {
         s.fontPointSize = -1.0;
     }
@@ -596,6 +730,7 @@ QJsonObject DAAppConfig::toJson() const
     QJsonObject ui = root.value(QStringLiteral("ui")).toObject();
     ui.insert(QStringLiteral("ribbon-style"), mUiSettings.ribbonStyle);
     ui.insert(QStringLiteral("ribbon-theme"), mUiSettings.ribbonTheme);
+    ui.insert(QStringLiteral("ribbon-panel-compress"), mUiSettings.ribbonPanelCompress);
     ui.insert(QStringLiteral("language"), mUiSettings.language);
     ui.insert(QStringLiteral("dock-tab-position"), tabPositionToValue(mUiSettings.dockTabPosition));
     ui.insert(QStringLiteral("font-family"), mUiSettings.fontFamily);
@@ -650,7 +785,10 @@ void DAAppConfig::loadFromJsonObject(const QJsonObject& root)
 {
     mUnknownRoot = root;
 
-    const int version = jsonToInt(root.value(QStringLiteral("version")), kConfigVersion);
+    // 没有 version 键的文件来自 JSON 配置的首个版本，按版本 1 处理
+    const int version = root.contains(QStringLiteral("version"))
+                            ? jsonToInt(root.value(QStringLiteral("version")), kConfigVersion)
+                            : kLegacyConfigVersion;
     if (version > kConfigVersion) {
         daWarning.noquote() << tr("Config file \"%1\" has a newer version %2")  // cn:配置文件\"%1\"的版本 %2 比当前程序新
                                    .arg(mConfigFilePath)
@@ -659,7 +797,20 @@ void DAAppConfig::loadFromJsonObject(const QJsonObject& root)
 
     const QJsonObject ui = root.value(QStringLiteral("ui")).toObject();
     mUiSettings.ribbonStyle        = jsonToInt(ui.value(QStringLiteral("ribbon-style")), mUiSettings.ribbonStyle);
-    mUiSettings.ribbonTheme        = jsonToInt(ui.value(QStringLiteral("ribbon-theme")), mUiSettings.ribbonTheme);
+    const int storedRibbonTheme    = jsonToInt(ui.value(QStringLiteral("ribbon-theme")), mUiSettings.ribbonTheme);
+    if (version < kConfigVersion) {
+        // 旧版本配置里的主题编号属于 SARibbon 2.x，迁移到 3.0 的编号
+        mUiSettings.ribbonTheme = migrateRibbonTheme(storedRibbonTheme);
+        if (mUiSettings.ribbonTheme != storedRibbonTheme && storedRibbonTheme >= 0) {
+            daInfo.noquote() << tr("Ribbon theme %1 in the config file has been upgraded to %2")  // cn:配置文件里的 Ribbon 主题 %1 已升级为 %2
+                                    .arg(storedRibbonTheme)
+                                    .arg(mUiSettings.ribbonTheme);
+        }
+    } else {
+        mUiSettings.ribbonTheme = storedRibbonTheme;
+    }
+    mUiSettings.ribbonPanelCompress =
+        jsonToBool(ui.value(QStringLiteral("ribbon-panel-compress")), mUiSettings.ribbonPanelCompress);
     mUiSettings.language           = jsonToString(ui.value(QStringLiteral("language")), mUiSettings.language);
     mUiSettings.dockTabPosition    = tabPositionFromValue(ui.value(QStringLiteral("dock-tab-position")), mUiSettings.dockTabPosition);
     mUiSettings.fontFamily         = jsonToString(ui.value(QStringLiteral("font-family")), mUiSettings.fontFamily);
@@ -744,7 +895,8 @@ void DAAppConfig::applyLegacyProp(const QString& key, const QDomElement& valueEl
     if (key == QLatin1String("ribbon-style")) {
         mUiSettings.ribbonStyle = text.toInt();
     } else if (key == QLatin1String("ribbon-theme")) {
-        mUiSettings.ribbonTheme = text.toInt();
+        // 旧版 XML 一定来自 SARibbon 2.x，主题编号需要迁移到 3.0
+        mUiSettings.ribbonTheme = migrateRibbonTheme(text.toInt());
     } else if (key == QLatin1String("language")) {
         mUiSettings.language = text;
     } else if (key == QLatin1String("dock-tab-position")) {

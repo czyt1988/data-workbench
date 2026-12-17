@@ -44,6 +44,7 @@ private Q_SLOTS:
     void jsonRoundTrip();
     void normalizeInvalidValues();
     void setterClampsValues();
+    void migrateLegacyRibbonTheme();
     void migrateLegacyXml();
     void unknownKeysArePreserved();
     void sectionSignals();
@@ -58,6 +59,7 @@ void DAAppConfigTest::defaultsAreValid()
     DAAppConfig cfg(QDir(dir.path()).filePath(QStringLiteral("not-exists.json")));
     QCOMPARE(cfg.ui().ribbonStyle, 34);
     QCOMPARE(cfg.ui().ribbonTheme, -1);
+    QCOMPARE(cfg.ui().ribbonPanelCompress, true);
     QCOMPARE(cfg.ui().fontPointSize, -1.0);
     QCOMPARE(cfg.ui().undoStackLimit, 20);
     QCOMPARE(cfg.ui().dockTabPosition, DADockTabPosition::Bottom);
@@ -88,7 +90,8 @@ void DAAppConfigTest::jsonRoundTrip()
         DAAppConfig cfg(path);
         DAUISettings ui   = cfg.ui();
         ui.ribbonStyle    = 18;
-        ui.ribbonTheme    = 5;
+        ui.ribbonTheme    = 50;
+        ui.ribbonPanelCompress = false;
         ui.language       = QStringLiteral("zh_CN");
         ui.dockTabPosition = DADockTabPosition::Top;
         ui.fontFamily     = QStringLiteral("Consolas");
@@ -132,7 +135,8 @@ void DAAppConfigTest::jsonRoundTrip()
     DAAppConfig cfg(path);
     QVERIFY(cfg.load());
     QCOMPARE(cfg.ui().ribbonStyle, 18);
-    QCOMPARE(cfg.ui().ribbonTheme, 5);
+    QCOMPARE(cfg.ui().ribbonTheme, 50);
+    QCOMPARE(cfg.ui().ribbonPanelCompress, false);
     QCOMPARE(cfg.ui().language, QStringLiteral("zh_CN"));
     QCOMPARE(cfg.ui().dockTabPosition, DADockTabPosition::Top);
     QCOMPARE(cfg.ui().fontFamily, QStringLiteral("Consolas"));
@@ -168,6 +172,7 @@ void DAAppConfigTest::normalizeInvalidValues()
 
     QJsonObject ui;
     ui.insert(QStringLiteral("ribbon-theme"), -7);
+    ui.insert(QStringLiteral("ribbon-style"), 0);
     ui.insert(QStringLiteral("font-point-size"), 0.0);
     ui.insert(QStringLiteral("undo-stack-limit"), -3);
     ui.insert(QStringLiteral("dock-tab-position"), QStringLiteral("left"));
@@ -201,6 +206,7 @@ void DAAppConfigTest::normalizeInvalidValues()
     DAAppConfig cfg(path);
     QVERIFY(cfg.load());
     QCOMPARE(cfg.ui().ribbonTheme, -1);
+    QCOMPARE(cfg.ui().ribbonStyle, 34);
     QCOMPARE(cfg.ui().fontPointSize, -1.0);
     QCOMPARE(cfg.ui().undoStackLimit, 20);
     QCOMPARE(cfg.ui().dockTabPosition, DADockTabPosition::Bottom);
@@ -239,6 +245,69 @@ void DAAppConfigTest::setterClampsValues()
     cfg.setLog(log);
     QCOMPARE(cfg.log().maxSizeBytes, qint64(10) * 1024 * 1024);
     QCOMPARE(cfg.log().maxFiles, 5);
+}
+
+/**
+ * @brief 旧版本配置里的 Ribbon 主题编号应迁移到 3.0 编号，已是新编号的保持不变
+ */
+void DAAppConfigTest::migrateLegacyRibbonTheme()
+{
+    auto loadWithTheme = [](int version, int theme, bool hasVersionKey) -> int {
+        QTemporaryDir dir;
+        if (!dir.isValid()) {
+            return -9999;
+        }
+        const QString path = QDir(dir.path()).filePath(QStringLiteral("config.json"));
+        QJsonObject ui;
+        ui.insert(QStringLiteral("ribbon-theme"), theme);
+        QJsonObject root;
+        if (hasVersionKey) {
+            root.insert(QStringLiteral("version"), version);
+        }
+        root.insert(QStringLiteral("ui"), ui);
+        if (!writeTextFile(path, QJsonDocument(root).toJson())) {
+            return -9998;
+        }
+        DAAppConfig cfg(path);
+        if (!cfg.load()) {
+            return -9997;
+        }
+        return cfg.ui().ribbonTheme;
+    };
+
+    // 2.x 连续编号 → 3.0 编号
+    QCOMPARE(loadWithTheme(1, 0, true), 30);   // Windows7 → Windows7Aero
+    QCOMPARE(loadWithTheme(1, 1, true), 40);   // Office2013 → Office2013White
+    QCOMPARE(loadWithTheme(1, 4, true), 52);   // Office2016Dark
+    QCOMPARE(loadWithTheme(1, 5, true), 0);    // Office2021Blue → ModernLight
+    QCOMPARE(loadWithTheme(1, 6, true), 2);    // Office2021Green → ModernGreen
+    QCOMPARE(loadWithTheme(1, 9, true), 4);    // Dark2 → ModernMidnight
+    // 2.x 维护线的百位分块编号
+    QCOMPARE(loadWithTheme(1, 200, true), 10);  // EngineeringLight
+    QCOMPARE(loadWithTheme(1, 302, true), 22);  // HighContrastWhite
+    // 已是 3.0 编号：原样保留（过渡版本写入的值不能被打乱）
+    QCOMPARE(loadWithTheme(1, 30, true), 30);
+    // 没有 version 键的文件来自首个 JSON 版本，同样按旧编号迁移
+    QCOMPARE(loadWithTheme(0, 2, false), 50);  // Office2016Blue
+    // 新版本配置不再迁移
+    QCOMPARE(loadWithTheme(2, 5, true), 5);
+    QCOMPARE(loadWithTheme(2, 50, true), 50);
+
+    // 迁移结果写回：配置版本升为 2，主题写为迁移后的编号
+    QTemporaryDir dir;
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("config.json"));
+    QJsonObject ui;
+    ui.insert(QStringLiteral("ribbon-theme"), 5);
+    QJsonObject root;
+    root.insert(QStringLiteral("version"), 1);
+    root.insert(QStringLiteral("ui"), ui);
+    QVERIFY(writeTextFile(path, QJsonDocument(root).toJson()));
+    DAAppConfig cfg(path);
+    QVERIFY(cfg.load());
+    QVERIFY(cfg.save());
+    const QJsonObject out = readJsonObject(path);
+    QCOMPARE(out.value(QStringLiteral("version")).toInt(), 2);
+    QCOMPARE(out.value(QStringLiteral("ui")).toObject().value(QStringLiteral("ribbon-theme")).toInt(), 0);
 }
 
 /**
