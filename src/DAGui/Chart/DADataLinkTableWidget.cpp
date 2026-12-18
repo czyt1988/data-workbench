@@ -99,6 +99,17 @@ void DADataLinkTableWidget::refreshFigure(DA::DAFigureWidget* figWidget)
     }
 }
 
+void DADataLinkTableWidget::refreshFigureTitles(DA::DAFigureWidget* figWidget)
+{
+    if (!figWidget) {
+        return;
+    }
+    auto it = m_tabs.find(figWidget);
+    if (it != m_tabs.end() && it.value()) {
+        it.value()->refreshPlotTitles();
+    }
+}
+
 int DADataLinkTableWidget::findTabIndex(DA::DAFigureWidget* figWidget) const
 {
     for (int i = 0; i < m_tabWidget->count(); ++i) {

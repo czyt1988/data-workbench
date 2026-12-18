@@ -1,4 +1,4 @@
-﻿#include "Chart/Setting/DAChartPlotSettingPanel.h"
+#include "Chart/Setting/DAChartPlotSettingPanel.h"
 #include "Common/Settings/DAPropertyPanelContainerWidget.h"
 #include "qwt_text.h"
 #include <QSignalBlocker>
@@ -84,6 +84,7 @@ void DAChartPlotSettingPanel::updateUI()
     mPanel->setStringValue(PID_TitleText, titleText.text());
     mPanel->setFontValue(PID_TitleFont, titleText.font());
     mPanel->setColorValue(PID_TitleColor, titleText.color());
+    mPanel->setBoolValue(PID_TitleVisible, mPlot ? mPlot->isTitleVisible() : true);
 
     mPanel->setStringValue(PID_FooterText, footerText.text());
     mPanel->setFontValue(PID_FooterFont, footerText.font());
@@ -114,6 +115,8 @@ void DAChartPlotSettingPanel::buildPropertyPanel()
     panel->addCollapsibleGroup(tr("Title")  // cn:标题
     );
     panel->addStringProperty(PID_TitleText, tr("Title Text")  // cn:标题文本
+    );
+    panel->addBoolProperty(PID_TitleVisible, tr("Show Title")  // cn:显示标题
     );
     panel->addFontProperty(PID_TitleFont, tr("Title Font")  // cn:标题字体
     );
@@ -172,6 +175,11 @@ void DAChartPlotSettingPanel::onPropertyValueChanged(int propertyId)
         QwtText tt = mPlot->title();
         tt.setColor(panel->getColorValue(PID_TitleColor));
         mPlot->setTitle(tt);
+        break;
+    }
+    case PID_TitleVisible: {
+        // 隐藏时保留标题文本，仅不在画布上绘制和占用布局空间
+        mPlot->setTitleVisible(panel->getBoolValue(PID_TitleVisible));
         break;
     }
     case PID_FooterText: {

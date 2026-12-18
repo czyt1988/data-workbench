@@ -111,6 +111,10 @@ QStandardItem* DADataLinkTableModel::findCurveRowByTitle(QStandardItem* plotRow,
 QStandardItem* DADataLinkTableModel::ensurePlotRow(QwtPlot* plot, const QString& title)
 {
     if (QStandardItem* existing = findPlotRow(plot)) {
+        // 绘图改名/模板标题更新后刷新分组行文字，曲线子行保持不变
+        if (existing->text() != title) {
+            existing->setText(title);
+        }
         return existing;
     }
 

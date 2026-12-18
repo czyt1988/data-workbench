@@ -126,6 +126,16 @@ DAChartSettingWidget::DAChartSettingWidget(QWidget* parent)
     connectAxisVisibility(d_ptr->mPlotScaleYRightSettingWidget);
     connectAxisVisibility(d_ptr->mPlotScaleXBottomSettingWidget);
     connectAxisVisibility(d_ptr->mPlotScaleXTopSettingWidget);
+
+    // 绘图标题文本在设置面板被修改后通知外部同步绘图名称
+    connect(d_ptr->mPlotSettingWidget,
+            &DAChartPlotSettingPanel::propertyValueChanged,
+            this,
+            [ this ](int propertyId) {
+                if (propertyId == DAChartPlotSettingPanel::PID_TitleText) {
+                    Q_EMIT plotTitleChanged(d_ptr->mPlot.data());
+                }
+            });
 }
 
 DAChartSettingWidget::~DAChartSettingWidget()

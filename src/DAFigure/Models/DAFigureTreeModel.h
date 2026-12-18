@@ -162,6 +162,8 @@ private:
     void setupModel();
     void clearAllConnections();
     void addPlotToModel(QwtPlot* plot, QStandardItem* parentItem);
+    // 把刚追加到根节点末尾的绘图节点移动到与其在 figure 中视觉位置一致的行
+    void movePlotItemToVisualRow(QwtPlot* plot);
     void addLayerToModel(QwtPlot* plot, QStandardItem* parentItem);
     void addAxesToLayer(QwtPlot* plot, QStandardItem* layerItem);
     void addPlotItemsToLayer(QwtPlot* plot, QStandardItem* layerItem);

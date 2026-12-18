@@ -39,6 +39,8 @@ public:
 
     // 从探针图元全量重建表格（tab 创建、工程加载完成、探针外部变更等场景）
     void rebuildFromProbes();
+    // 刷新各绘图分组行显示的名称（绘图标题变化后调用，不改变探针列与曲线行）
+    void refreshPlotTitles();
 
 public Q_SLOTS:
     // 探针模式下创建了一组探针（DAFigureWidget::dataProbeCreated）

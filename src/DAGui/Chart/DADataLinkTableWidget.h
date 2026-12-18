@@ -36,6 +36,8 @@ public:
 
     // figure 加载完成后由上层调用（工程加载/图表恢复完成时机），重建对应 tab 内容
     void refreshFigure(DA::DAFigureWidget* figWidget);
+    // 绘图标题变化后刷新对应 tab 的绘图分组名称（无该 figure 的 tab 时什么也不做）
+    void refreshFigureTitles(DA::DAFigureWidget* figWidget);
 
 signals:
     // 有新的探针列产生（探针模式点击），提示上层把本窗口的 dock 提到前台

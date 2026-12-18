@@ -288,6 +288,25 @@ void DAAppChartActionHandler::initConnections()
     DAChartManageWidget* cmw = mDeps.dock->getChartManageWidget();
     connect(cmw, &DAChartManageWidget::figureElementClicked, this, &DAAppChartActionHandler::onFigureElementClicked);
     connect(cmw, &DAChartManageWidget::figureElementDbClicked, this, &DAAppChartActionHandler::onFigureElementDbClicked);
+    // 参数面板修改绘图标题后，同步绘图管理树的绘图节点名称与数据联动表的绘图分组名称
+    if (DASettingContainerWidget* setting = mDeps.controller->getSettingContainerWidget()) {
+        if (DAChartSettingWidget* chartSetting = setting->getChartSettingWidget()) {
+            connect(chartSetting, &DAChartSettingWidget::plotTitleChanged, this, [ this, cmw ](QwtPlot* plot) {
+                if (!plot) {
+                    return;
+                }
+                if (cmw) {
+                    cmw->refreshPlotFolderText(plot);
+                }
+                if (DADataLinkTableWidget* dlt = mDeps.dock->getDataLinkTableWidget()) {
+                    DAFigureWidget* fig = cmw ? cmw->plotToFigureWidget(plot) : nullptr;
+                    if (fig) {
+                        dlt->refreshFigureTitles(fig);
+                    }
+                }
+            });
+        }
+    }
     connect(cmw, &DAChartManageWidget::requestFigureSetting, this, [ this ](DA::DAFigureWidget* fig) {
         DASettingContainerWidget* setting = mDeps.controller->getSettingContainerWidget();
         if (setting) {

@@ -2970,6 +2970,8 @@ QDomElement DAXmlHelper::makeElement(const DAChartWidget* chart,
     //!====================
     //! title
     //!====================
+    // 标题是否在画布上显示（0 表示仅保留标题文本作为绘图名称）
+    chartEle.setAttribute(QStringLiteral("titleVisible"), chart->isTitleVisible() ? 1 : 0);
     QwtText title = chart->title();
     if (!title.isNull() && !title.isEmpty()) {
         QDomElement titleEle = makeElement(&title, QStringLiteral("title"), doc);
@@ -3086,6 +3088,11 @@ bool DAXmlHelper::loadElement(DAChartWidget* chart,
         if (!title.isNull() && !title.isEmpty()) {
             chart->setTitle(title);
         }
+    }
+    // 标题显示开关：旧工程没有该属性时保持默认（显示）
+    bool titleVisible = true;
+    if (readBoolAttr(*tag, QStringLiteral("titleVisible"), &titleVisible)) {
+        chart->setTitleVisible(titleVisible);
     }
     // footer
     QDomElement footerEle = tag->firstChildElement(QStringLiteral("footer"));

@@ -1,5 +1,7 @@
 #include "DAChartUtil.h"
+#include <algorithm>
 #include <numeric>
+#include <utility>
 #include <QSet>
 #include <QtGlobal>
 #include <QtMath>
@@ -55,12 +57,138 @@ QString DAChartUtil::plotTitle(const QwtPlot* plot, const QwtFigure* fig)
     if (!fig) {
         return QObject::tr("untitle-chart");  // cn:绘图-未命名
     }
-    const auto charts = fig->allAxes(true);
+    // 未命名绘图的默认编号与绘图管理树、数据联动表保持一致：按画面视觉顺序
+    const auto charts = allPlotsInVisualOrder(fig);
     int index         = charts.indexOf(const_cast< QwtPlot* >(plot));
     if (index >= 0) {
         return QObject::tr("chart-%1").arg(index + 1);  // cn:绘图-%1
     }
     return QObject::tr("untitle-chart");  // cn:绘图-未命名
+}
+
+namespace
+{
+struct VisualPlotEntry
+{
+    QwtPlot* plot { nullptr };
+    QRectF rect;
+    int sourceIndex { 0 };
+};
+
+/**
+ * @brief 取得绘图在 figure 中的归一化矩形
+ * @details 优先使用布局登记的归一化矩形（与尚未触发布局时也有效），
+ *          取不到时回退到控件实际几何；仍无效时返回空矩形。
+ */
+QRectF plotNormRect(const QwtPlot* plot, const QwtFigure* fig)
+{
+    if (!plot) {
+        return QRectF();
+    }
+    if (fig) {
+        const QRectF rect = fig->axesNormRect(const_cast< QwtPlot* >(plot));
+        if (rect.isValid() && rect.width() > 0.0 && rect.height() > 0.0) {
+            return rect;
+        }
+        if (plot->parentWidget() == fig && fig->width() > 0 && fig->height() > 0 && plot->geometry().isValid()
+            && plot->geometry().width() > 0 && plot->geometry().height() > 0) {
+            const QRect g = plot->geometry();
+            return QRectF(static_cast< qreal >(g.x()) / fig->width(),
+                          static_cast< qreal >(g.y()) / fig->height(),
+                          static_cast< qreal >(g.width()) / fig->width(),
+                          static_cast< qreal >(g.height()) / fig->height());
+        }
+    }
+    return QRectF();
+}
+}  // namespace
+
+QList< QwtPlot* > DAChartUtil::sortPlotsByVisualOrder(const QList< QwtPlot* >& plots, const QwtFigure* fig)
+{
+    QList< VisualPlotEntry > entries;
+    QList< QwtPlot* > withoutRect;
+    entries.reserve(plots.size());
+    for (int i = 0; i < plots.size(); ++i) {
+        QwtPlot* plot = plots.at(i);
+        if (!plot) {
+            withoutRect.append(plot);
+            continue;
+        }
+        VisualPlotEntry e;
+        e.plot        = plot;
+        e.rect        = plotNormRect(plot, fig);
+        e.sourceIndex = i;
+        if (e.rect.isValid() && e.rect.width() > 0.0 && e.rect.height() > 0.0) {
+            entries.append(e);
+        } else {
+            withoutRect.append(plot);
+        }
+    }
+    if (entries.size() < 2) {
+        QList< QwtPlot* > result;
+        result.reserve(plots.size());
+        for (const VisualPlotEntry& e : std::as_const(entries)) {
+            result.append(e.plot);
+        }
+        result += withoutRect;
+        return result;
+    }
+    // 先按顶边、再按左边、最后按原顺序做一次全序排列
+    std::stable_sort(entries.begin(), entries.end(), [](const VisualPlotEntry& a, const VisualPlotEntry& b) {
+        if (a.rect.top() != b.rect.top()) {
+            return a.rect.top() < b.rect.top();
+        }
+        if (a.rect.left() != b.rect.left()) {
+            return a.rect.left() < b.rect.left();
+        }
+        return a.sourceIndex < b.sourceIndex;
+    });
+    // 将垂直方向明显重叠（重叠量不小于较矮绘图高度的一半）的绘图归为同一视觉行，
+    // 行内按左边从左到右排列；这样非等高的自由布局也能得到「从上到下、从左到右」的顺序
+    QList< VisualPlotEntry > ordered;
+    ordered.reserve(entries.size());
+    int rowBegin = 0;
+    while (rowBegin < entries.size()) {
+        int rowEnd = rowBegin + 1;
+        const QRectF rowRect = entries.at(rowBegin).rect;
+        while (rowEnd < entries.size()) {
+            const QRectF r = entries.at(rowEnd).rect;
+            const qreal overlap = qMin(rowRect.bottom(), r.bottom()) - qMax(rowRect.top(), r.top());
+            const qreal minHeight = qMin(rowRect.height(), r.height());
+            if (overlap > 0.0 && overlap >= minHeight * 0.5) {
+                ++rowEnd;
+            } else {
+                break;
+            }
+        }
+        std::sort(entries.begin() + rowBegin,
+                  entries.begin() + rowEnd,
+                  [](const VisualPlotEntry& a, const VisualPlotEntry& b) {
+                      if (a.rect.left() != b.rect.left()) {
+                          return a.rect.left() < b.rect.left();
+                      }
+                      return a.sourceIndex < b.sourceIndex;
+                  });
+        for (int i = rowBegin; i < rowEnd; ++i) {
+            ordered.append(entries.at(i));
+        }
+        rowBegin = rowEnd;
+    }
+    QList< QwtPlot* > result;
+    result.reserve(plots.size());
+    for (const VisualPlotEntry& e : std::as_const(ordered)) {
+        result.append(e.plot);
+    }
+    result += withoutRect;
+    return result;
+}
+
+QList< QwtPlot* > DAChartUtil::allPlotsInVisualOrder(const QwtFigure* fig)
+{
+    if (!fig) {
+        return QList< QwtPlot* >();
+    }
+    return sortPlotsByVisualOrder(fig->allAxes(), fig);
 }
 
 /**

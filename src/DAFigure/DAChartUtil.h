@@ -1,4 +1,4 @@
-﻿#ifndef DACHARTUTIL_H
+#ifndef DACHARTUTIL_H
 #define DACHARTUTIL_H
 #include "DAFigureAPI.h"
 #include <QColor>
@@ -38,6 +38,18 @@ class DAFIGURE_API DAChartUtil
 public:
     // 获取一个默认的绘图名称
     static QString plotTitle(const QwtPlot* plot, const QwtFigure* fig);
+    /**
+     * @brief 按 figure 中的视觉顺序（从上到下、从左到右）排列绘图
+     * @param plots 待排列的绘图列表
+     * @param fig 绘图所属的 figure，可为空
+     * @return 排好序的新列表
+     * @details 以绘图在 figure 中的归一化矩形为准：先按顶边从上到下分行，同一行内按左边从左到右排列；
+     *          无法取得有效矩形的绘图按原相对顺序排在末尾。该顺序与绘图在 figure 中的插入顺序无关，
+     *          用于绘图管理树、数据联动表等需要与画面顺序一致的列表。
+     */
+    static QList< QwtPlot* > sortPlotsByVisualOrder(const QList< QwtPlot* >& plots, const QwtFigure* fig);
+    // 获取 figure 内全部绘图（宿主绘图），按视觉顺序（从上到下、从左到右）排列
+    static QList< QwtPlot* > allPlotsInVisualOrder(const QwtFigure* fig);
     // QwtPlotItem的名字
     static QString plotItemName(const QwtPlotItem* item);
     // QwtPlotItem的图标

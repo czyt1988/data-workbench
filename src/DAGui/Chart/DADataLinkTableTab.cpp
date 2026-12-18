@@ -15,6 +15,7 @@
 #include <QTimer>
 // DA
 #include "DAFigureWidget.h"
+#include "DAChartUtil.h"
 #include "DADataProbeMarker.h"
 #include "DAChartWidget.h"
 // qwt
@@ -116,7 +117,7 @@ void DADataLinkTableTab::connectPlots()
     if (!figure) {
         return;
     }
-    const QList< QwtPlot* > plots = figure->allAxes();
+    const QList< QwtPlot* > plots = DAChartUtil::allPlotsInVisualOrder(figure);
     for (QwtPlot* plot : plots) {
         connect(plot, &QwtPlot::itemAttached, this, &DADataLinkTableTab::onItemAttached, Qt::UniqueConnection);
     }
@@ -136,7 +137,7 @@ void DADataLinkTableTab::disconnectPlots()
     QwtFigure* figure = m_figureWidget->figure();
     if (figure) {
         disconnect(figure, &QwtFigure::axesAdded, this, nullptr);
-        const QList< QwtPlot* > plots = figure->allAxes();
+        const QList< QwtPlot* > plots = DAChartUtil::allPlotsInVisualOrder(figure);
         for (QwtPlot* plot : plots) {
             disconnect(plot, &QwtPlot::itemAttached, this, &DADataLinkTableTab::onItemAttached);
         }
@@ -152,7 +153,7 @@ void DADataLinkTableTab::initRows()
     if (!figure) {
         return;
     }
-    const QList< QwtPlot* > plots = figure->allAxes();
+    const QList< QwtPlot* > plots = DAChartUtil::allPlotsInVisualOrder(figure);
     for (QwtPlot* plot : plots) {
         QString plotTitle = plot->title().text();
         if (plotTitle.isEmpty()) {
@@ -183,7 +184,7 @@ QList< DADataLinkTableTab::ProbeGroup > DADataLinkTableTab::scanProbeGroups() co
     if (!figure) {
         return groups;
     }
-    const QList< QwtPlot* > plots = figure->allAxes();
+    const QList< QwtPlot* > plots = DAChartUtil::allPlotsInVisualOrder(figure);
     for (QwtPlot* plot : plots) {
         const QwtPlotItemList& items = plot->itemList();
         for (QwtPlotItem* item : items) {
@@ -250,6 +251,30 @@ void DADataLinkTableTab::rebuildFromProbes()
     m_rebuilding = false;
 }
 
+/**
+ * @brief 刷新各绘图分组行显示的名称
+ *
+ * 绘图在树形控件或参数面板中改名后，数据联动表的绘图分组行同步显示新名称
+ */
+void DADataLinkTableTab::refreshPlotTitles()
+{
+    if (!m_figureWidget) {
+        return;
+    }
+    QwtFigure* figure = m_figureWidget->figure();
+    if (!figure) {
+        return;
+    }
+    const QList< QwtPlot* > plots = DAChartUtil::allPlotsInVisualOrder(figure);
+    for (QwtPlot* plot : plots) {
+        QString plotTitle = plot->title().text();
+        if (plotTitle.isEmpty()) {
+            plotTitle = tr("Chart %1").arg(plot->plotId());  // cn:绘图 %1
+        }
+        m_model->ensurePlotRow(plot, plotTitle);
+    }
+}
+
 void DADataLinkTableTab::fillColumn(int col, const ProbeGroup& group)
 {
     if (!m_figureWidget) {
@@ -259,7 +284,7 @@ void DADataLinkTableTab::fillColumn(int col, const ProbeGroup& group)
     if (!figure) {
         return;
     }
-    const QList< QwtPlot* > plots = figure->allAxes();
+    const QList< QwtPlot* > plots = DAChartUtil::allPlotsInVisualOrder(figure);
     for (QwtPlot* plot : plots) {
         QString plotTitle = plot->title().text();
         if (plotTitle.isEmpty()) {
@@ -605,7 +630,7 @@ QString DADataLinkTableTab::formatXValueForHeader(double xValue) const
     if (!figure) {
         return QString::number(xValue, 'g', 6);
     }
-    const QList< QwtPlot* > plots = figure->allAxes();
+    const QList< QwtPlot* > plots = DAChartUtil::allPlotsInVisualOrder(figure);
     for (QwtPlot* plot : plots) {
         QwtAxisId xAxisId = plot->visibleXAxisId();
         if (!plot->isAxisVisible(xAxisId)) {

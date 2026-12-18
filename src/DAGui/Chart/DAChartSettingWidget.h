@@ -124,6 +124,14 @@ Q_SIGNALS:
      */
     void axisVisibilityChanged(QwtPlot* plot, int axisId, bool visible);
 
+    /**
+     * @brief 绘图标题文本发生变化
+     *
+     * 供绘图管理树、数据联动表等同步刷新显示名称
+     * @param plot 标题发生变化的绘图
+     */
+    void plotTitleChanged(QwtPlot* plot);
+
 private:
     Ui::DAChartSettingWidget* ui;
 };

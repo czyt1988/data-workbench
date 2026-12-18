@@ -195,8 +195,8 @@ void DAFigureTreeModel::setupModel()
 
     QStandardItem* rootItem = invisibleRootItem();
 
-    // 遍历 2D chart（现有逻辑不变）
-    const QList< QwtPlot* > plots = d->mFigure->allAxes();
+    // 遍历 2D chart：按 figure 中的视觉顺序（从上到下、从左到右）排列，与画面顺序保持一致
+    const QList< QwtPlot* > plots = DAChartUtil::allPlotsInVisualOrder(d->mFigure);
     for (QwtPlot* plot : plots) {
         addPlotToModel(plot, rootItem);
     }
@@ -256,6 +256,47 @@ void DAFigureTreeModel::addPlotToModel(QwtPlot* plot, QStandardItem* parentItem)
     for (QwtPlot* parasite : parasites) {
         addLayerToModel(parasite, plotItem);
     }
+}
+
+/**
+ * @brief 把刚追加到根节点末尾的绘图节点移动到与其在 figure 中视觉位置一致的行
+ * @param plot 刚加入树的绘图
+ * @details 绘图在 figure 中按 (row, col) 任意顺序加入、或在现有绘图之间插入时，
+ *          树节点不再固定追加到末尾，而是与画面「从上到下、从左到右」的顺序一致。
+ */
+void DAFigureTreeModel::movePlotItemToVisualRow(QwtPlot* plot)
+{
+    DA_D(d);
+    if (!plot || !d->mFigure) {
+        return;
+    }
+    QStandardItem* root = invisibleRootItem();
+    const int newRow = root->rowCount() - 1;
+    if (newRow < 0) {
+        return;
+    }
+    const QList< QwtPlot* > orderedPlots = DAChartUtil::allPlotsInVisualOrder(d->mFigure);
+    const int targetIndex = orderedPlots.indexOf(plot);
+    if (targetIndex < 0) {
+        return;
+    }
+    int targetRow = 0;
+    for (int r = 0; r < newRow; ++r) {
+        QStandardItem* sibling = root->child(r, 0);
+        if (!sibling || itemType(sibling) != NodeTypePlotFolder) {
+            continue;
+        }
+        QwtPlot* siblingPlot = plotFromItem(sibling);
+        const int siblingIndex = orderedPlots.indexOf(siblingPlot);
+        if (siblingIndex >= 0 && siblingIndex < targetIndex) {
+            ++targetRow;
+        }
+    }
+    if (targetRow == newRow) {
+        return;
+    }
+    const QList< QStandardItem* > rowItems = root->takeRow(newRow);
+    root->insertRow(targetRow, rowItems);
 }
 
 /**
@@ -423,6 +464,7 @@ void DAFigureTreeModel::onAxesAdded(QwtPlot* plot)
     DA_D(d);
     if (plot && !d->mPlotItems.contains(plot)) {
         addPlotToModel(plot, invisibleRootItem());
+        movePlotItemToVisualRow(plot);
     }
 }
 
@@ -930,6 +972,7 @@ void DAFigureTreeModel::notifyAxisTextChanged(QwtPlot* plot, QwtAxisId axisId)
  */
 void DAFigureTreeModel::notifyPlotFolderTextChanged(QwtPlot* plot)
 {
+    DA_D(d);
     if (!plot) {
         return;
     }
@@ -941,8 +984,21 @@ void DAFigureTreeModel::notifyPlotFolderTextChanged(QwtPlot* plot)
             continue;
         }
         if (plotFromItem(plotFolderItem) == plot) {
+            // 绘图节点显示的名称跟随 plot 标题（为空时回退默认名）
+            QString chartText = plot->title().text();
+            if (chartText.isEmpty()) {
+                chartText = tr("chart");  // cn:绘图
+            }
+            plotFolderItem->setText(chartText);
             QModelIndex idx = indexFromItem(plotFolderItem);
             Q_EMIT dataChanged(idx, idx, { Qt::DisplayRole });
+            // 绘图节点下的图层节点也显示绘图标题，一并刷新
+            if (QStandardItem* layerItem = d->mPlotItems.value(plot, nullptr)) {
+                QModelIndex layerIdx = indexFromItem(layerItem);
+                if (layerIdx.isValid()) {
+                    Q_EMIT dataChanged(layerIdx, layerIdx, { Qt::DisplayRole, Qt::DecorationRole });
+                }
+            }
             return;
         }
     }
