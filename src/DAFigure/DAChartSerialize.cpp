@@ -50,10 +50,16 @@ namespace {
 /// v2: 在 isSD 后增加 scaleDrawType(0=normal,1=QwtTextScaleDraw)，
 ///     若为 QwtTextScaleDraw 额外持久化 labelMap 与显式 scaleDiv 的 bounds
 /// v3: 在块尾增加色标条色带段（v3 之前重开工程色带丢失）
-constexpr int gcScaleWidgetBlockVersion = 3;
+/// v4: 在块尾追加刻度标签前缀/后缀 prefix、suffix（v4 之前重开工程单位文本丢失）
+constexpr int gcScaleWidgetBlockVersion = 4;
 /// scaleDrawType 字段从 v2 起存在，读取闸门必须用这个独立常量（不能用 v3 总版本号，
 /// 否则读 v2 存量工程时会跳过该字段，后续字节流整体错位）
 constexpr int gcScaleWidgetBlockVersionV2 = 2;
+/// 色标条色带段从 v3 起存在；v4 起总版本号已前进，读取色带必须用这个独立常量，
+/// 否则读 v3 存量工程时会跳过色带段，后续字节流整体错位
+constexpr int gcScaleWidgetBlockVersionV3 = 3;
+/// 刻度标签前缀/后缀从 v4 起存在
+constexpr int gcScaleWidgetBlockVersionV4 = 4;
 
 /// serialize_out/in_scale_widge 坐标轴外层块版本号
 /// v1(=gc_dachart_version): 无刻度方向字段
@@ -2073,6 +2079,8 @@ QDataStream& operator<<(QDataStream& out, const QwtScaleWidget* w)
     }
     // v3: 色标条色带（v3 之前重开工程色带丢失）
     spectroColorMapOut(out, w->colorMap());
+    // v4: 刻度标签前缀/后缀（只作用于刻度下界标签；v4 之前重开工程单位文本丢失）
+    out << w->prefix() << w->suffix();
     return out;
 }
 
@@ -2163,7 +2171,7 @@ QDataStream& operator>>(QDataStream& in, QwtScaleWidget* w)
         }
     }
     // v3: 色标条色带（v3 之前无此段）
-    if (version >= gcScaleWidgetBlockVersion) {
+    if (version >= gcScaleWidgetBlockVersionV3) {
         QwtColorMap* cmap = spectroColorMapIn(in);
         if (nullptr == cmap) {
             // 无显式色带（None 标签）：保留轴部件当前的默认色图，避免绘制时空指针
@@ -2172,6 +2180,14 @@ QDataStream& operator>>(QDataStream& in, QwtScaleWidget* w)
         // 用刚读出的区间回填：反序列化时轴部件是新建的，默认区间无效，
         // 若不传会沿用默认无效区间，QwtScaleWidget 会跳过色标条绘制（重开工程后色标条消失）
         w->setColorMap(colorBarInterval, cmap);
+    }
+    // v4: 刻度标签前缀/后缀（v4 之前无此段，保持默认为空）
+    if (version >= gcScaleWidgetBlockVersionV4) {
+        QString prefix;
+        QString suffix;
+        in >> prefix >> suffix;
+        w->setPrefix(prefix);
+        w->setSuffix(suffix);
     }
     return in;
 }

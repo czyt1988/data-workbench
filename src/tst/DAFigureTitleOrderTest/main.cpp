@@ -6,11 +6,14 @@
 // 3. 数据联动表的绘图分组按同样的视觉顺序排列，曲线挂在各自的绘图标题下；
 // 4. 绘图参数面板提供「显示标题」开关，隐藏时标题文本仍保留；
 // 5. 工程存档往返保留标题文本与隐藏状态。
+// 6. 坐标轴设置面板可读写刻度标签前后缀（单位），切换目标/刻度样式不丢；
 
 #include <QtTest/QtTest>
 #include <QApplication>
 #include <QCheckBox>
 #include <QDomDocument>
+#include <QLineEdit>
+#include <QRadioButton>
 #include <QSignalSpy>
 #include <QStringList>
 #include <QTreeView>
@@ -21,11 +24,14 @@
 #include "Models/DAFigureTreeModel.h"
 #include "Chart/DADataLinkTableTab.h"
 #include "Chart/DAChartItemsManager.h"
+#include "Chart/Setting/DAChartAxisSettingPanel.h"
 #include "Chart/Setting/DAChartPlotSettingPanel.h"
 #include "Common/Settings/DAPropertyPanelContainerWidget.h"
 #include "Archive/DAXmlHelper.h"
 #include "qwt_plot.h"
 #include "qwt_plot_curve.h"
+#include "qwt_date_scale_draw.h"
+#include "qwt_scale_widget.h"
 
 namespace DA
 {
@@ -46,6 +52,8 @@ private Q_SLOTS:
     void testPlotTitleVisibilitySettingPanel();
     // 工程存档往返保留标题文本与隐藏状态
     void testTitleVisibilitySurvivesArchive();
+    // 坐标轴设置面板：刻度标签前后缀（单位）读取、编辑写回与用户可见效果
+    void testAxisUnitSettingPanel();
     // 无法取得矩形/空列表的边界
     void testVisualOrderEdgeCases();
 
@@ -230,6 +238,115 @@ void TSTDAFigureTitleOrderTest::testTitleVisibilitySurvivesArchive()
     QVERIFY(DAXmlHelper::loadElement(&loadedVisible, &chartEle, &readMgr));
     QVERIFY(loadedVisible.isTitleVisible());
     QCOMPARE(loadedVisible.title().text(), QStringLiteral("存档名称"));
+}
+
+void TSTDAFigureTitleOrderTest::testAxisUnitSettingPanel()
+{
+    DAChartWidget chart;
+    QwtScaleWidget* scaleWidget = chart.axisWidget(QwtAxis::YLeft);
+    QVERIFY(scaleWidget);
+    chart.setAxisScale(QwtAxis::YLeft, 0.0, 100.0);
+    scaleWidget->setPrefix(QStringLiteral("["));
+    scaleWidget->setSuffix(QStringLiteral(" mm]"));
+    chart.replot();
+
+    DAChartAxisSettingPanel panel(QwtAxis::YLeft);
+    panel.setTarget(&chart);
+    DAPropertyPanelContainerWidget* pp = panel.propertyPanel();
+    QVERIFY(pp);
+    // 面板回读当前坐标轴的前后缀
+    QCOMPARE(pp->getStringValue(DAChartAxisSettingPanel::PID_LabelPrefix), QStringLiteral("["));
+    QCOMPARE(pp->getStringValue(DAChartAxisSettingPanel::PID_LabelSuffix), QStringLiteral(" mm]"));
+
+    DAPropertyItemWidget* prefixItem = pp->getPropertyItem(DAChartAxisSettingPanel::PID_LabelPrefix);
+    DAPropertyItemWidget* suffixItem = pp->getPropertyItem(DAChartAxisSettingPanel::PID_LabelSuffix);
+    QVERIFY(prefixItem && suffixItem);
+    auto* prefixEdit = qobject_cast< QLineEdit* >(prefixItem->editorWidget());
+    auto* suffixEdit = qobject_cast< QLineEdit* >(suffixItem->editorWidget());
+    QVERIFY2(prefixEdit && suffixEdit, "prefix/suffix must be editable line edits");
+    QCOMPARE(prefixEdit->text(), QStringLiteral("["));
+    QCOMPARE(suffixEdit->text(), QStringLiteral(" mm]"));
+
+    QSignalSpy spy(&panel, &DAChartAxisSettingPanel::propertyValueChanged);
+    // 模拟用户在前缀输入框编辑：只改前缀，后缀保持不变
+    prefixEdit->clear();
+    QTest::keyClicks(prefixEdit, QStringLiteral("Q"));
+    QVERIFY(spy.count() >= 1);
+    QCOMPARE(scaleWidget->prefix(), QStringLiteral("Q"));
+    QCOMPARE(scaleWidget->suffix(), QStringLiteral(" mm]"));
+
+    // 模拟用户编辑后缀
+    suffixEdit->clear();
+    QTest::keyClicks(suffixEdit, QStringLiteral("min"));
+    QCOMPARE(scaleWidget->prefix(), QStringLiteral("Q"));
+    QCOMPARE(scaleWidget->suffix(), QStringLiteral("min"));
+
+    // 用户可见效果：前后缀只出现在刻度下界标签上，其它主刻度标签保持原样
+    QwtScaleDraw* sd = scaleWidget->scaleDraw();
+    QVERIFY(sd);
+    QCOMPARE(sd->label(0.0).text(), QStringLiteral("Q0min"));
+    QCOMPARE(sd->label(50.0).text(), QStringLiteral("50"));
+    QCOMPARE(sd->label(100.0).text(), QStringLiteral("100"));
+    // 只影响当前面板对应的坐标轴，不波及其它轴
+    QwtScaleWidget* bottomWidget = chart.axisWidget(QwtAxis::XBottom);
+    QVERIFY(bottomWidget);
+    QVERIFY(bottomWidget->prefix().isEmpty());
+    QVERIFY(bottomWidget->suffix().isEmpty());
+
+    // 切换刻度样式（普通 ↔ 日期时间）会替换刻度绘制器；qwt 7.7.0 起前后缀随绘制器保留，
+    // 单位文本不能在切换后丢失
+    const QList< QRadioButton* > radios = panel.findChildren< QRadioButton* >();
+    QCOMPARE(radios.size(), 2);
+    QRadioButton* normalRadio   = nullptr;
+    QRadioButton* dateTimeRadio = nullptr;
+    for (QRadioButton* rb : radios) {
+        if (rb->isChecked()) {
+            normalRadio = rb;
+        } else {
+            dateTimeRadio = rb;
+        }
+    }
+    QVERIFY(normalRadio && dateTimeRadio);
+    dateTimeRadio->click();
+    QVERIFY2(dynamic_cast< QwtDateScaleDraw* >(scaleWidget->scaleDraw()) != nullptr,
+             "clicking the other radio must switch the axis to a date-time scale draw");
+    QCOMPARE(scaleWidget->prefix(), QStringLiteral("Q"));
+    QCOMPARE(scaleWidget->suffix(), QStringLiteral("min"));
+    const double dateLower = scaleWidget->scaleDraw()->scaleDiv().lowerBound();
+    const QString dateLabel = scaleWidget->scaleDraw()->label(dateLower).text();
+    QVERIFY2(dateLabel.startsWith(QStringLiteral("Q")) && dateLabel.endsWith(QStringLiteral("min")),
+             "date-time lower-bound label must keep the prefix and suffix");
+
+    normalRadio->click();
+    QVERIFY2(dynamic_cast< QwtDateScaleDraw* >(scaleWidget->scaleDraw()) == nullptr,
+             "clicking back must restore the normal scale draw");
+    QCOMPARE(scaleWidget->prefix(), QStringLiteral("Q"));
+    QCOMPARE(scaleWidget->suffix(), QStringLiteral("min"));
+    QVERIFY(scaleWidget->scaleDraw());
+    QCOMPARE(scaleWidget->scaleDraw()->label(0.0).text(), QStringLiteral("Q0min"));
+
+    // 同一绘图的不同坐标轴面板互不串读
+    DAChartAxisSettingPanel xPanel(QwtAxis::XBottom);
+    xPanel.setTarget(&chart);
+    QCOMPARE(xPanel.propertyPanel()->getStringValue(DAChartAxisSettingPanel::PID_LabelPrefix), QString());
+    QCOMPARE(xPanel.propertyPanel()->getStringValue(DAChartAxisSettingPanel::PID_LabelSuffix), QString());
+
+    // 切换到另一个绘图时，面板回读新绘图对应坐标轴的前后缀
+    DAChartWidget other;
+    QwtScaleWidget* otherWidget = other.axisWidget(QwtAxis::YLeft);
+    QVERIFY(otherWidget);
+    otherWidget->setPrefix(QStringLiteral("<"));
+    otherWidget->setSuffix(QStringLiteral(">"));
+    panel.setTarget(&other);
+    QCOMPARE(pp->getStringValue(DAChartAxisSettingPanel::PID_LabelPrefix), QStringLiteral("<"));
+    QCOMPARE(pp->getStringValue(DAChartAxisSettingPanel::PID_LabelSuffix), QStringLiteral(">"));
+    QCOMPARE(prefixEdit->text(), QStringLiteral("<"));
+    QCOMPARE(suffixEdit->text(), QStringLiteral(">"));
+
+    // 无目标绘图时清空前后缀字段
+    panel.setTarget(nullptr);
+    QCOMPARE(pp->getStringValue(DAChartAxisSettingPanel::PID_LabelPrefix), QString());
+    QCOMPARE(pp->getStringValue(DAChartAxisSettingPanel::PID_LabelSuffix), QString());
 }
 
 void TSTDAFigureTitleOrderTest::testVisualOrderEdgeCases()

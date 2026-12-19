@@ -3688,6 +3688,9 @@ QDomElement DAXmlHelper::makeElement(const QwtScaleWidget* value, const QString&
     scaleWidgetEle.setAttribute("spacing", value->spacing());
     scaleWidgetEle.setAttribute("colorBarEnabled", static_cast< int >(value->isColorBarEnabled()));
     scaleWidgetEle.setAttribute("colorBarWidth", value->colorBarWidth());
+    // 刻度标签前缀/后缀（只作用于刻度下界标签）。旧工程没有这两个属性，读回保持为空。
+    scaleWidgetEle.setAttribute(QStringLiteral("labelPrefix"), value->prefix());
+    scaleWidgetEle.setAttribute(QStringLiteral("labelSuffix"), value->suffix());
     // 色标条区间与色带：仅在区间有效时落盘（QwtScaleWidget 只有 setColorMap(interval, cmap) 一个
     // 设置入口，区间无效时即使有 enabled 也不会绘制）。旧工程没有 <colorBar> 节点即为兼容闸门。
     const QwtInterval colorBarInterval = value->colorBarInterval();
@@ -3713,6 +3716,9 @@ bool DAXmlHelper::loadElement(QwtScaleWidget* value, const QDomElement* tag, con
     value->setSpacing(tag->attribute("spacing").toInt());
     value->setColorBarEnabled(static_cast< bool >(tag->attribute("colorBarEnabled").toInt()));
     value->setColorBarWidth(tag->attribute("colorBarWidth").toInt());
+    // 刻度标签前缀/后缀：旧工程缺少这两个属性时 attribute() 返回空串，读回即为默认空值
+    value->setPrefix(tag->attribute(QStringLiteral("labelPrefix")));
+    value->setSuffix(tag->attribute(QStringLiteral("labelSuffix")));
     // 色标条区间/色带：旧工程无 <colorBar> 子节点 → 保持默认（区间无效、不绘制），与原行为一致
     const QDomElement colorBarEle = tag->firstChildElement(QStringLiteral("colorBar"));
     if (!colorBarEle.isNull()) {

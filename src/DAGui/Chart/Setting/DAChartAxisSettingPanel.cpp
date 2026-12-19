@@ -97,6 +97,8 @@ void DAChartAxisSettingPanel::updateUI()
     if (!mPlot) {
         mPanel->setBoolValue(PID_EnableAxis, false);
         mPanel->setStringValue(PID_LabelText, QString());
+        mPanel->setStringValue(PID_LabelPrefix, QString());
+        mPanel->setStringValue(PID_LabelSuffix, QString());
         mPanel->setFontValue(PID_LabelFont, QFont());
         mPanel->setColorValue(PID_LabelFontColor, Qt::black);
         mPanel->setDoubleValue(PID_MinScale, 0.0);
@@ -115,8 +117,13 @@ void DAChartAxisSettingPanel::updateUI()
 
     if (scaleWidget) {
         mPanel->setColorValue(PID_LabelFontColor, scaleWidget->textColor());
+        // 用户可见的单位前后缀：只作用于刻度下界标签
+        mPanel->setStringValue(PID_LabelPrefix, scaleWidget->prefix());
+        mPanel->setStringValue(PID_LabelSuffix, scaleWidget->suffix());
     } else {
         mPanel->setColorValue(PID_LabelFontColor, Qt::black);
+        mPanel->setStringValue(PID_LabelPrefix, QString());
+        mPanel->setStringValue(PID_LabelSuffix, QString());
     }
 
     // 刻度范围
@@ -183,6 +190,7 @@ void DAChartAxisSettingPanel::setScaleStyleValue(int style)
  * 添加以下属性：
  * - 启用组: 坐标轴启用开关
  * - 标签组: 标签文本、字体、颜色、对齐、旋转
+ * - 单位组: 刻度标签前缀、后缀（只作用于刻度下界标签）
  * - 刻度组: 边距、最小刻度、最大刻度、刻度样式
  */
 void DAChartAxisSettingPanel::buildPropertyPanel()
@@ -209,6 +217,14 @@ void DAChartAxisSettingPanel::buildPropertyPanel()
     panel->addDoubleProperty(PID_LabelRotation, tr("Label Rotation")  // cn:标签旋转
                              ,
                              0.0, -360.0, 360.0, 1);
+    panel->endGroup();
+
+    panel->addCollapsibleGroup(tr("Unit")  // cn:单位
+    );
+    panel->addStringProperty(PID_LabelPrefix, tr("Prefix")  // cn:前缀
+    );
+    panel->addStringProperty(PID_LabelSuffix, tr("Suffix")  // cn:后缀
+    );
     panel->endGroup();
 
     panel->addCollapsibleGroup(tr("Scale")  // cn:刻度
@@ -239,15 +255,10 @@ void DAChartAxisSettingPanel::buildPropertyPanel()
     rbNormal->setChecked(true);
 
     mScaleStyleButtonGroup = new QButtonGroup(scaleStyleContainer);
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    // 统一用 addButton(button, id) 注册：Qt6 下先 setId 再 addButton(button) 会按默认 id=-1
+    // 重新分配自动 id，checkedId() 变成负值，导致刻度样式永远落到普通刻度分支
     mScaleStyleButtonGroup->addButton(rbNormal, NormalScale);
     mScaleStyleButtonGroup->addButton(rbDateTime, DateTimeScale);
-#else
-    mScaleStyleButtonGroup->setId(rbNormal, NormalScale);
-    mScaleStyleButtonGroup->setId(rbDateTime, DateTimeScale);
-    mScaleStyleButtonGroup->addButton(rbNormal);
-    mScaleStyleButtonGroup->addButton(rbDateTime);
-#endif
 
     hLayout->addWidget(rbNormal);
     hLayout->addWidget(rbDateTime);
@@ -334,6 +345,23 @@ void DAChartAxisSettingPanel::onPropertyValueChanged(int propertyId)
         QwtScaleWidget* scaleWidget = mPlot->axisWidget(mAxisId);
         if (scaleWidget && scaleWidget->scaleDraw()) {
             scaleWidget->scaleDraw()->setLabelRotation(rotation);
+        }
+        break;
+    }
+    case PID_LabelPrefix: {
+        QString prefix              = panel->getStringValue(PID_LabelPrefix);
+        QwtScaleWidget* scaleWidget = mPlot->axisWidget(mAxisId);
+        if (scaleWidget) {
+            // QwtScaleWidget 内部会同步 scaleDraw 并重新布局刻度，末尾统一 replot
+            scaleWidget->setPrefix(prefix);
+        }
+        break;
+    }
+    case PID_LabelSuffix: {
+        QString suffix              = panel->getStringValue(PID_LabelSuffix);
+        QwtScaleWidget* scaleWidget = mPlot->axisWidget(mAxisId);
+        if (scaleWidget) {
+            scaleWidget->setSuffix(suffix);
         }
         break;
     }

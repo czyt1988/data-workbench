@@ -26,6 +26,8 @@ class DAPropertyPanelContainerWidget;
  * - PID_LabelFontColor: 标签字体颜色
  * - PID_LabelAlignment: 标签对齐方式
  * - PID_LabelRotation: 标签旋转角度
+ * - PID_LabelPrefix: 刻度标签前缀（只作用于刻度下界标签）
+ * - PID_LabelSuffix: 刻度标签后缀（只作用于刻度下界标签）
  * - PID_Margin: 边距
  * - PID_MinScale: 最小刻度值
  * - PID_MaxScale: 最大刻度值
@@ -53,7 +55,9 @@ public:
         PID_MinScale,
         PID_MaxScale,
         PID_ScaleStyle,
-        PID_TicksInside
+        PID_TicksInside,
+        PID_LabelPrefix,
+        PID_LabelSuffix
     };
 
     /**

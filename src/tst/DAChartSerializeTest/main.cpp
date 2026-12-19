@@ -60,6 +60,8 @@
 #include "qwt_plot_spectrogram.h"
 #include "qwt_plot_zoneitem.h"
 #include "qwt_raster_data.h"
+#include "qwt_scale_div.h"
+#include "qwt_scale_draw.h"
 #include "qwt_scale_widget.h"
 #include "qwt_text.h"
 #include "qwt_text_scale_draw.h"
@@ -333,8 +335,12 @@ private Q_SLOTS:
     void testSpectrogramItemBinaryRoundTrip();
     // H7：三维瀑布图元二进制往返（生产路径 DAChart3DItemSerialize）
     void testWaterfall3DItemBinaryRoundTrip();
-    // v3 色标条块往返：启用状态/宽度/区间/色带停止点
-    void testScaleWidgetRoundTripV3();
+    // 当前块版本(v4)往返：色标条启用状态/宽度/区间/色带停止点、QwtTextScaleDraw、刻度标签前后缀
+    void testScaleWidgetRoundTripV4();
+    // 刻度标签前后缀只作用于刻度下界标签，且经二进制往返保留
+    void testScaleWidgetPrefixSuffixLowerBoundOnly();
+    // N-B4T：真实 v3 字节流（真实色带段、无前后缀段），读后必须正好消费完
+    void testScaleWidgetReadsRealV3Stream();
     // N-B4T：真实 v2 字节流（按 v2 布局手写、无色带段），读后必须正好消费完
     void testScaleWidgetReadsRealV2Stream();
     // N-B4T：v1 旧块（无 scaleDrawType、无色带段）兼容
@@ -585,7 +591,7 @@ void DAChartSerializeTest::testWaterfall3DItemBinaryRoundTrip()
     QCOMPARE(wf->binValues(), QVector< double >({ 0.0, 0.5, 1.0 }));
 }
 
-void DAChartSerializeTest::testScaleWidgetRoundTripV3()
+void DAChartSerializeTest::testScaleWidgetRoundTripV4()
 {
     QwtScaleWidget src;
     src.setColorBarEnabled(true);
@@ -599,6 +605,13 @@ void DAChartSerializeTest::testScaleWidgetRoundTripV3()
     labelMap.insert(8.75, QStringLiteral("high"));
     textDraw->setLabelMap(labelMap);
     src.setScaleDraw(textDraw);
+    // 在替换绘制器之后再设置前后缀，确保它们落在当前的 QwtTextScaleDraw 上
+    src.setPrefix(QStringLiteral("T="));
+    src.setSuffix(QStringLiteral(" K"));
+    src.setScaleDiv(QwtScaleDiv(1.25, 8.75, QList< double >(), QList< double >(), labelMap.keys()));
+    // 字符串类别轴同样适用：只有下界(1.25)对应的标签带前后缀
+    QCOMPARE(src.scaleDraw()->label(1.25).text(), QStringLiteral("T=low K"));
+    QCOMPARE(src.scaleDraw()->label(8.75).text(), QStringLiteral("high"));
 
     QByteArray bytes;
     {
@@ -625,6 +638,104 @@ void DAChartSerializeTest::testScaleWidgetRoundTripV3()
     QVERIFY2(readDraw, "QwtTextScaleDraw subtype must survive the round trip");
     QCOMPARE(readDraw->labelMap().value(1.25), QStringLiteral("low"));
     QCOMPARE(readDraw->labelMap().value(8.75), QStringLiteral("high"));
+    QCOMPARE(dst.prefix(), QStringLiteral("T="));
+    QCOMPARE(dst.suffix(), QStringLiteral(" K"));
+    QCOMPARE(dst.scaleDraw()->label(1.25).text(), QStringLiteral("T=low K"));
+    QCOMPARE(dst.scaleDraw()->label(8.75).text(), QStringLiteral("high"));
+}
+
+void DAChartSerializeTest::testScaleWidgetPrefixSuffixLowerBoundOnly()
+{
+    const QwtScaleDiv div(0.0,
+                          100.0,
+                          QList< double >(),
+                          QList< double >() << 25.0 << 75.0,
+                          QList< double >() << 0.0 << 50.0 << 100.0);
+    QwtScaleWidget src;
+    src.setScaleDiv(div);
+    src.setPrefix(QStringLiteral("Q="));
+    src.setSuffix(QStringLiteral(" kW"));
+
+    // 绘制取用的标签：只有下界标签带前后缀
+    QwtScaleDraw* srcDraw = src.scaleDraw();
+    QVERIFY(srcDraw);
+    QVERIFY2(dynamic_cast< QwtTextScaleDraw* >(srcDraw) == nullptr, "normal QwtScaleDraw expected");
+    QCOMPARE(srcDraw->label(0.0).text(), QStringLiteral("Q=0 kW"));
+    QCOMPARE(srcDraw->label(50.0).text(), QStringLiteral("50"));
+    QCOMPARE(srcDraw->label(100.0).text(), QStringLiteral("100"));
+
+    QByteArray bytes;
+    {
+        QDataStream out(&bytes, QIODevice::WriteOnly);
+        out.setVersion(DA::gc_datastream_version);
+        out << static_cast< const QwtScaleWidget* >(&src);
+    }
+
+    QwtScaleWidget dst;
+    {
+        QDataStream in(&bytes, QIODevice::ReadOnly);
+        in.setVersion(DA::gc_datastream_version);
+        in >> static_cast< QwtScaleWidget* >(&dst);
+        QVERIFY2(in.status() == QDataStream::Ok, "v4 stream must be read back cleanly");
+        QVERIFY2(in.atEnd(), "v4 stream must be consumed exactly (unexpected trailing bytes)");
+    }
+    QCOMPARE(dst.prefix(), QStringLiteral("Q="));
+    QCOMPARE(dst.suffix(), QStringLiteral(" kW"));
+    QVERIFY2(dynamic_cast< QwtTextScaleDraw* >(dst.scaleDraw()) == nullptr, "must stay a normal QwtScaleDraw");
+    dst.setScaleDiv(div);
+    QCOMPARE(dst.scaleDraw()->label(0.0).text(), QStringLiteral("Q=0 kW"));
+    QCOMPARE(dst.scaleDraw()->label(50.0).text(), QStringLiteral("50"));
+    QCOMPARE(dst.scaleDraw()->label(100.0).text(), QStringLiteral("100"));
+}
+
+void DAChartSerializeTest::testScaleWidgetReadsRealV3Stream()
+{
+    // 按 v3 布局手写真实字节流：块版本=3（有色带段、有 scaleDrawType，**没有** v4 的 prefix/suffix 段）。
+    // v4 起总版本号前进后，色带段闸门必须仍以 v3 为界，prefix/suffix 段闸门以 v4 为界；
+    // 只改前 4 字节版本号的旧用例测不出这两种闸门写错。
+    QByteArray bytes;
+    {
+        QDataStream out(&bytes, QIODevice::WriteOnly);
+        out.setVersion(DA::gc_datastream_version);
+        out << 3 << DA::gc_dachart_magic_mark;
+        out << static_cast< unsigned int >(0x82fa34);
+        QwtText title;
+        title.setText(QStringLiteral("v3-title"));
+        out << title << false << 5 << 7 << 0 << 0 << 4 << 3 << true << 18
+            << static_cast< int >(QwtScaleDraw::LeftScale) << QwtInterval(1.25, 8.75);
+        // QwtScaleDraw：v2 起写子类类型标记，这里为普通 QwtScaleDraw(0)
+        out << true << 0;
+        QwtScaleDraw plainDraw;
+        plainDraw.setLabelRotation(15.0);
+        out << static_cast< const QwtScaleDraw* >(&plainDraw);
+        // v3 色带段：spectroColorMapOut 的类型标签(1=linear) + QwtLinearColorMap
+        const QwtLinearColorMap cmap(Qt::blue, Qt::red);
+        out << static_cast< int >(1) << &cmap;
+        // v3 到此结束：没有 prefix/suffix 段
+    }
+
+    QwtScaleWidget dst;
+    {
+        QDataStream in(&bytes, QIODevice::ReadOnly);
+        in.setVersion(DA::gc_datastream_version);
+        in >> static_cast< QwtScaleWidget* >(&dst);
+        // 若色带段闸门被错写成 ">= v4"，会读越界；若前后缀段闸门被错写成 ">= v3"，
+        // 会把流尾读空导致状态异常或消费不精确
+        QVERIFY2(in.status() == QDataStream::Ok, "v3 stream must not be read past the end");
+        QVERIFY2(in.atEnd(), "v3 stream must be consumed exactly (unexpected trailing bytes)");
+    }
+    QCOMPARE(dst.isColorBarEnabled(), true);
+    QCOMPARE(dst.colorBarWidth(), 18);
+    QVERIFY2(dst.colorBarInterval().isValid(), "v3 color bar segment must still be restored after the v4 bump");
+    QCOMPARE(dst.colorBarInterval().minValue(), 1.25);
+    QCOMPARE(dst.colorBarInterval().maxValue(), 8.75);
+    QVERIFY2(dst.scaleDraw() != nullptr, "v3 block must keep/restore a QwtScaleDraw");
+    QVERIFY2(dynamic_cast< QwtTextScaleDraw* >(dst.scaleDraw()) == nullptr,
+             "v3 block with scaleDrawType=0 must stay a normal QwtScaleDraw");
+    QCOMPARE(dst.scaleDraw()->labelRotation(), 15.0);
+    // v3 本来就没有前后缀 → 保持空
+    QVERIFY2(dst.prefix().isEmpty(), "legacy v3 stream must read back an empty prefix");
+    QVERIFY2(dst.suffix().isEmpty(), "legacy v3 stream must read back an empty suffix");
 }
 
 void DAChartSerializeTest::testScaleWidgetReadsRealV2Stream()
@@ -671,6 +782,8 @@ void DAChartSerializeTest::testScaleWidgetReadsRealV2Stream()
     QCOMPARE(readDraw->labelMap().value(1.0), QStringLiteral("one"));
     // 旧 v2 文件本来就没有色带段，区间无法回填 → 保持不绘制（与旧行为一致，不视为回归）
     QVERIFY(!dst.colorBarInterval().isValid());
+    QVERIFY2(dst.prefix().isEmpty(), "legacy v2 stream must read back an empty prefix");
+    QVERIFY2(dst.suffix().isEmpty(), "legacy v2 stream must read back an empty suffix");
 }
 
 void DAChartSerializeTest::testScaleWidgetReadsV1Stream()
@@ -708,6 +821,8 @@ void DAChartSerializeTest::testScaleWidgetReadsV1Stream()
              "v1 block has no scaleDrawType, must not turn into QwtTextScaleDraw");
     QCOMPARE(dst.scaleDraw()->labelRotation(), 30.0);
     QVERIFY(!dst.colorBarInterval().isValid());
+    QVERIFY2(dst.prefix().isEmpty(), "legacy v1 stream must read back an empty prefix");
+    QVERIFY2(dst.suffix().isEmpty(), "legacy v1 stream must read back an empty suffix");
 }
 
 void DAChartSerializeTest::testZoneOrientationRoundTrip()

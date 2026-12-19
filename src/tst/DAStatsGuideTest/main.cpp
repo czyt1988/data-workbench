@@ -41,6 +41,7 @@
 #include "qwt_plot.h"
 #include "qwt_plot_item.h"
 #include "qwt_plot_spectrogram.h"
+#include "qwt_scale_draw.h"
 #include "qwt_scale_widget.h"
 
 namespace
@@ -140,6 +141,8 @@ private Q_SLOTS:
     void testHeatmapRendersSpectrogram();
     // N-H1：QwtScaleWidget 色标条区间/色带的 XML 工程往返（旧工程无 <colorBar> 节点保持不绘制）
     void testScaleWidgetXmlColorBarRoundTrip();
+    // 坐标轴刻度标签前后缀（单位）的 XML 工程往返；旧工程缺属性保持为空
+    void testScaleWidgetXmlPrefixSuffixRoundTrip();
     // N-H5：Waterfall3D 在工厂登记元数据（is3DType 返回 true）但不进入添加向导列表
     void testChartAddFactoryWaterfall3D();
     // compute_describe：多列描述统计 + 箱线图五数概括（统计窗口的数据源）
@@ -906,6 +909,71 @@ void DAStatsGuideTest::testScaleWidgetXmlColorBarRoundTrip()
     DA::DAChartWidget futureLoaded;
     QVERIFY(DA::DAXmlHelper::loadQwtPlotAxisElement(&futureLoaded, &futureAxis));
     QVERIFY(!futureLoaded.axisWidget(QwtAxis::YLeft)->colorBarInterval().isValid());
+}
+
+/**
+ * @brief 坐标轴刻度标签前后缀（单位）的 XML 工程往返
+ *
+ * 工程/图表模板里的坐标轴走 <axis><scaleWidget> 节点：
+ * - 写入 labelPrefix/labelSuffix 属性，重开工程后 QwtScaleWidget 能读回；
+ * - 旧工程没有这两个属性时保持空串（不会读出错值或抛异常）；
+ * - 前后缀只落在刻度下界标签上，其它主刻度标签不变，且不波及其它坐标轴。
+ */
+void DAStatsGuideTest::testScaleWidgetXmlPrefixSuffixRoundTrip()
+{
+    DA::DAChartWidget chart;
+    QwtScaleWidget* sw = chart.axisWidget(QwtAxis::YLeft);
+    QVERIFY(sw);
+    sw->setPrefix(QStringLiteral("P="));
+    sw->setSuffix(QStringLiteral(" m"));
+    chart.setAxisScale(QwtAxis::YLeft, 0.0, 10.0);
+    chart.replot();
+
+    QDomDocument doc;
+    const QDomElement axisEle =
+        DA::DAXmlHelper::makeQwtPlotAxisElement(&chart, QwtAxis::YLeft, QStringLiteral("axis"), &doc);
+    QVERIFY(!axisEle.isNull());
+    const QDomElement scaleEle = axisEle.firstChildElement(QStringLiteral("scaleWidget"));
+    QVERIFY2(!scaleEle.isNull(), "scaleWidget node missing in chart XML");
+    QCOMPARE(scaleEle.attribute(QStringLiteral("labelPrefix")), QStringLiteral("P="));
+    QCOMPARE(scaleEle.attribute(QStringLiteral("labelSuffix")), QStringLiteral(" m"));
+
+    // 往返：重开后前缀/后缀恢复
+    DA::DAChartWidget restored;
+    QVERIFY(DA::DAXmlHelper::loadQwtPlotAxisElement(&restored, &axisEle, DA::DAXmlHelper::getCurrentVersionNumber()));
+    QwtScaleWidget* restoredWidget = restored.axisWidget(QwtAxis::YLeft);
+    QVERIFY(restoredWidget);
+    QCOMPARE(restoredWidget->prefix(), QStringLiteral("P="));
+    QCOMPARE(restoredWidget->suffix(), QStringLiteral(" m"));
+    // 其它坐标轴不受影响
+    QwtScaleWidget* bottomWidget = restored.axisWidget(QwtAxis::XBottom);
+    QVERIFY(bottomWidget);
+    QVERIFY(bottomWidget->prefix().isEmpty());
+    QVERIFY(bottomWidget->suffix().isEmpty());
+
+    // 用户可见效果：重开后下界标签带前后缀，其它主刻度标签不带
+    restored.setAxisScale(QwtAxis::YLeft, 0.0, 10.0);
+    restored.replot();
+    QwtScaleDraw* restoredDraw = restoredWidget->scaleDraw();
+    QVERIFY(restoredDraw);
+    QCOMPARE(restoredDraw->label(0.0).text(), QStringLiteral("P=0 m"));
+    QCOMPARE(restoredDraw->label(5.0).text(), QStringLiteral("5"));
+    QCOMPARE(restoredDraw->label(10.0).text(), QStringLiteral("10"));
+
+    // 旧工程兼容：删掉两个属性（等价于旧版本保存）→ 读回为空
+    QDomElement legacyAxis     = axisEle.cloneNode(true).toElement();
+    QDomElement legacyScaleEle = legacyAxis.firstChildElement(QStringLiteral("scaleWidget"));
+    QVERIFY(!legacyScaleEle.isNull());
+    QVERIFY(legacyScaleEle.hasAttribute(QStringLiteral("labelPrefix")));
+    QVERIFY(legacyScaleEle.hasAttribute(QStringLiteral("labelSuffix")));
+    legacyScaleEle.removeAttribute(QStringLiteral("labelPrefix"));
+    legacyScaleEle.removeAttribute(QStringLiteral("labelSuffix"));
+    DA::DAChartWidget legacyLoaded;
+    QVERIFY(DA::DAXmlHelper::loadQwtPlotAxisElement(&legacyLoaded, &legacyAxis));
+    QwtScaleWidget* legacyWidget = legacyLoaded.axisWidget(QwtAxis::YLeft);
+    QVERIFY(legacyWidget);
+    QVERIFY2(legacyWidget->prefix().isEmpty(), "legacy XML without labelPrefix must read back an empty prefix");
+    QVERIFY2(legacyWidget->suffix().isEmpty(), "legacy XML without labelSuffix must read back an empty suffix");
 }
 
 /**
